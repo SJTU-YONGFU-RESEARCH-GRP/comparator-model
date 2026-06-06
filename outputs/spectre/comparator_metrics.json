@@ -1,0 +1,40 @@
+{
+  "trip": {
+    "v_trip_v": 0.5017705222681026,
+    "v_ref_expected_v": 0.5,
+    "offset_error_v": 0.0017705222681025923,
+    "offset_error_lsb": 1.8130148025370545,
+    "engine": "spectre",
+    "port_style": "single_ended",
+    "use_case": "generic"
+  },
+  "hysteresis": {
+    "v_trip_up_v": 0.5,
+    "v_trip_dn_v": 0.5,
+    "hysteresis_measured_v": 0.0,
+    "hysteresis_config_v": 0.0,
+    "engine": "spectre",
+    "port_style": "single_ended",
+    "use_case": "generic"
+  },
+  "delay": {
+    "t_pd_measured_s": 1.000999999999999e-07,
+    "t_pd_model_s": 1.000999999999999e-07,
+    "overdrive_v": 0.01,
+    "c_load_f": 1e-13,
+    "engine": "spectre",
+    "port_style": "single_ended",
+    "use_case": "generic"
+  },
+  "kickback": {
+    "delta_vip_v": 0.0,
+    "delta_vin_v": 0.0,
+    "v_diff_before_v": -9.999999999732445e-07,
+    "decision": -1,
+    "prev_decision": 1,
+    "kickback_coulombs": 0.0,
+    "engine": "spectre",
+    "port_style": "single_ended",
+    "use_case": "generic"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "delta_vip_v": 0.0,
+  "delta_vin_v": 0.0,
+  "v_diff_before_v": -9.999999999732445e-07,
+  "decision": -1,
+  "prev_decision": 1,
+  "kickback_coulombs": 0.0,
+  "engine": "spectre",
+  "port_style": "single_ended",
+  "use_case": "generic"
+}
