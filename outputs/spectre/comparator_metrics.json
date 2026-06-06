@@ -1,9 +1,9 @@
 {
   "trip": {
-    "v_trip_v": 0.5017705222681026,
+    "v_trip_v": 0.5,
     "v_ref_expected_v": 0.5,
-    "offset_error_v": 0.0017705222681025923,
-    "offset_error_lsb": 1.8130148025370545,
+    "offset_error_v": 0.0,
+    "offset_error_lsb": 0.0,
     "engine": "spectre",
     "port_style": "single_ended",
     "use_case": "generic"
@@ -19,7 +19,7 @@
   },
   "delay": {
     "t_pd_measured_s": 1.000999999999999e-07,
-    "t_pd_model_s": 1.000999999999999e-07,
+    "t_pd_model_s": 1.001e-07,
     "overdrive_v": 0.01,
     "c_load_f": 1e-13,
     "engine": "spectre",

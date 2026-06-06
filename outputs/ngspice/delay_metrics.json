@@ -1,6 +1,6 @@
 {
   "t_pd_measured_s": 1.0292795999999989e-07,
-  "t_pd_model_s": 1.0292795999999989e-07,
+  "t_pd_model_s": 1.001e-07,
   "overdrive_v": 0.01,
   "c_load_f": 1e-13,
   "engine": "ngspice",

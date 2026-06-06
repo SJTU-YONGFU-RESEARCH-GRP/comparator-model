@@ -5,25 +5,25 @@ Copyright (C) 1989-2024 Cadence Design Systems, Inc. All rights reserved worldwi
 
 Includes RSA BSAFE(R) Cryptographic or Security Protocol Software from RSA Security, Inc.
 
-User: yongfu   Host: river   HostID: 7F0100   PID: 1542704
-Memory  available: 326.1471 GB  physical: 405.0724 GB
+User: yongfu   Host: river   HostID: 7F0100   PID: 1618314
+Memory  available: 324.9585 GB  physical: 405.0724 GB
 Linux   : Red Hat Enterprise Linux release 9.7 (Plow)
 CPU Type: Intel(R) Xeon(R) CPU E5-2678 v3 @ 2.50GHz
         Socket: Processors [Frequency] (Hyperthreaded Processor)
-        0:       0 [2900.3] ( 24 ),  1 [2899.9] ( 25 ),  2 [2899.7] ( 26 )
-                 3 [2899.7] ( 27 ),  4 [2899.7] ( 28 ),  5 [2900.0] ( 29 )
-                 6 [2899.7] ( 30 ),  7 [2898.7] ( 31 ),  8 [2899.7] ( 32 )
-                 9 [2903.0] ( 33 ), 10 [2899.7] ( 34 ), 11 [2899.7] ( 35 )
-        1:      12 [3300.0] ( 36 ), 13 [2899.9] ( 37 ), 14 [2899.7] ( 38 )
-                15 [2899.8] ( 39 ), 16 [2899.5] ( 40 ), 17 [3300.0] ( 41 )
-                18 [2900.3] ( 42 ), 19 [2899.7] ( 43 ), 20 [2899.7] ( 44 )
-                21 [2899.7] ( 45 ), 22 [2899.7] ( 46 ), 23 [2899.8] ( 47 )
+        0:       0 [2899.7] ( 24 ),  1 [2899.8] ( 25 ),  2 [2900.7] ( 26 )
+                 3 [2899.7] ( 27 ),  4 [2899.7] ( 28 ),  5 [2899.7] ( 29 )
+                 6 [2899.8] ( 30 ),  7 [2899.7] ( 31 ),  8 [2899.7] ( 32 )
+                 9 [3300.0] ( 33 ), 10 [3300.0] ( 34 ), 11 [3300.0] ( 35 )
+        1:      12 [2899.7] ( 36 ), 13 [2899.7] ( 37 ), 14 [2898.3] ( 38 )
+                15 [2900.5] ( 39 ), 16 [2899.7] ( 40 ), 17 [2899.9] ( 41 )
+                18 [2899.7] ( 42 ), 19 [2899.8] ( 43 ), 20 [3300.0] ( 44 )
+                21 [3300.0] ( 45 ), 22 [2899.8] ( 46 ), 23 [2899.7] ( 47 )
         
-System load averages (1min, 5min, 15min) : 57.0 %, 44.8 %, 43.2 %
+System load averages (1min, 5min, 15min) : 43.7 %, 48.2 %, 46.8 %
 Hyperthreading is enabled
 
 
-Simulating `/home/yongfu/proj/circuit-model/comparator-model/outputs/spectre/logs/netlists/delay_step.scs' on river at 1:17:59 AM, Sun Jun 7, 2026 (process id: 1542704).
+Simulating `/home/yongfu/proj/circuit-model/comparator-model/outputs/spectre/logs/netlists/delay_step.scs' on river at 1:37:30 AM, Sun Jun 7, 2026 (process id: 1618314).
 Current working directory: /home/yongfu/proj/circuit-model/comparator-model/outputs/spectre/logs
 Command line:
     /eda/cadence/SPECTRE241/tools/bin/spectre -64  \
@@ -32,10 +32,10 @@ Command line:
         /home/yongfu/proj/circuit-model/comparator-model/outputs/spectre/logs/delay_step.nutascii
 
 Licensing Information:
-[01:17:59.080313] Configured Lic search path (24.01-s002): /eda/cadence/license.dat
+[01:37:30.080241] Configured Lic search path (24.01-s002): /eda/cadence/license.dat
 
 Licensing Information:
-[01:17:59.197971] Periodic Lic check successful
+[01:37:30.325560] Periodic Lic check successful
 
 Loading /eda/cadence/SPECTRE241/tools.lnx86/cmi/lib/64bit/5.0/libinfineon_sh.so ...
 Loading /eda/cadence/SPECTRE241/tools.lnx86/cmi/lib/64bit/5.0/libphilips_I_sh.so ...
@@ -51,9 +51,9 @@ Reading file:  /eda/cadence/SPECTRE241/tools.lnx86/spectre/etc/ahdl/disciplines.
 Notice from spectre during AHDL read-in.
     "/home/yongfu/proj/circuit-model/comparator-model/outputs/spectre/logs/netlists/configurable_comparator.va", line 18:  Module configurable_comparator is a compact model. As a result, it has been optimized automatically for better performance. For more information on compact models, refer to the Cadence Verilog-A Language Reference manual.
 
-Time for NDB Parsing: CPU = 348.444 ms, elapsed = 546.322 ms.
-Time accumulated: CPU = 448.496 ms, elapsed = 546.324 ms.
-Peak resident memory used = 196 Mbytes.
+Time for NDB Parsing: CPU = 251.069 ms, elapsed = 427.484 ms.
+Time accumulated: CPU = 355.558 ms, elapsed = 427.487 ms.
+Peak resident memory used = 193 Mbytes.
 
 Created directory ./delay_step.ahdlSimDB/ (775)
 Created directory ./delay_step.ahdlSimDB//1f6f797e9e5c91c3e75c285079612449.configurable_comparator_c0_0_c1_0.ahdlcmi/ (775)
@@ -68,16 +68,16 @@ Warning from spectre during AHDL read-in.
         Further occurrences of this warning will be suppressed.
 
 Compiling ahdlcmi module library for configurable_comparator_c0_0_c1_0.
-Finished compilation in 2.72 s (elapsed) for configurable_comparator_c0_0_c1_0.
+Finished compilation in 2.57 s (elapsed) for configurable_comparator_c0_0_c1_0.
 Installed compiled interface for configurable_comparator_c0_0_c1_0.
-Time for Elaboration: CPU = 2.90274 s, elapsed = 2.83253 s.
-Time accumulated: CPU = 3.35139 s, elapsed = 3.379 s.
-Peak resident memory used = 214 Mbytes.
+Time for Elaboration: CPU = 2.76095 s, elapsed = 2.68821 s.
+Time accumulated: CPU = 3.11666 s, elapsed = 3.11585 s.
+Peak resident memory used = 211 Mbytes.
 
 
-Time for EDB Visiting: CPU = 3.187 ms, elapsed = 1.20211 ms.
-Time accumulated: CPU = 3.35475 s, elapsed = 3.38038 s.
-Peak resident memory used = 215 Mbytes.
+Time for EDB Visiting: CPU = 2.488 ms, elapsed = 1.49894 ms.
+Time accumulated: CPU = 3.1204 s, elapsed = 3.11761 s.
+Peak resident memory used = 212 Mbytes.
 
 
 Notice from spectre during topology check.
@@ -105,9 +105,9 @@ Output statements:
            .measure 0     
                save 1     
 
-Time for parsing: CPU = 3.908 ms, elapsed = 1.92618 ms.
-Time accumulated: CPU = 3.35874 s, elapsed = 3.38239 s.
-Peak resident memory used = 218 Mbytes.
+Time for parsing: CPU = 5.468 ms, elapsed = 2.49195 ms.
+Time accumulated: CPU = 3.126 s, elapsed = 3.12023 s.
+Peak resident memory used = 215 Mbytes.
 
 ~~~~~~~~~~~~~~~~~~~~~~
 Pre-Simulation Summary
@@ -117,7 +117,7 @@ Pre-Simulation Summary
 ***********************************************
 Transient Analysis `tran': time = (0 s -> 5 us)
 ***********************************************
-DC simulation time: CPU = 361 us, elapsed = 361.919 us.
+DC simulation time: CPU = 470 us, elapsed = 472.069 us.
 Important parameter values:
     start = 0 s
     outputstart = 0 s
@@ -163,35 +163,35 @@ Post-Transient Simulation Summary
 
 
 During simulation, the CPU load for active processors is :
-         0 (37.5 %)      1 (66.4 %)      2 (43.3 %)      3 (47.8 %)
-         4 (71.2 %)      5 (25.8 %)      6 (80.1 %)      7 (34.8 %)
-         8 (89.3 %)      9 (22.4 %)     10 (94.4 %)     11 (60.8 %)
-        12 (18.3 %)     13 (27.7 %)     14 (62.3 %)     15 (26.7 %)
-        16 (53.0 %)     17 (56.1 %)     18 (89.9 %)     19 (58.2 %)
-        20 (26.3 %)     21 (42.4 %)     22 (100.0 %)    23 (100.0 %)
-        24 (85.7 %)     25 (32.1 %)     26 (100.0 %)    27 (83.1 %)
-        28 (38.1 %)     29 (100.0 %)    30 (49.4 %)     31 (72.0 %)
-        32 (46.0 %)     33 (100.0 %)    34 (17.3 %)     35 (37.9 %)
-        36 (100.0 %)    37 (77.6 %)     38 (46.0 %)     39 (92.9 %)
-        40 (50.1 %)     41 (100.0 %)    42 (22.9 %)     43 (63.2 %)
-        44 (95.5 %)     45 (86.9 %)     46 (10.7 %)     47 (9.2 %)
-        Total: 2851.5%
-Initial condition solution time: CPU = 412 us, elapsed = 414.133 us.
-Intrinsic tran analysis time:    CPU = 17.358 ms, elapsed = 8.42285 ms.
-Total time required for tran analysis `tran': CPU = 19.252 ms, elapsed = 9.39107 ms, util. = 205%.
-Time accumulated: CPU = 3.40516 s, elapsed = 3.40602 s.
-Peak resident memory used = 218 Mbytes.
+         0 (10.0 %)      1 (100.0 %)     2 (45.6 %)      3 (74.1 %)
+         4 (52.1 %)      5 (35.8 %)      6 (90.9 %)      7 (26.7 %)
+         8 (100.0 %)     9 (19.1 %)     10 (82.1 %)     11 (62.5 %)
+        12 (100.0 %)    13 (80.0 %)     14 (23.4 %)     15 (31.2 %)
+        16 (100.0 %)    17 (48.9 %)     18 (23.5 %)     19 (4.2 %)
+        20 (3.6 %)      21 (9.6 %)      22 (100.0 %)    23 (100.0 %)
+        24 (100.0 %)    25 (4.5 %)      26 (10.0 %)     27 (21.0 %)
+        28 (19.7 %)     29 (25.5 %)     30 (18.3 %)     31 (67.3 %)
+        32 (4.8 %)      33 (84.3 %)     34 (10.9 %)     35 (15.7 %)
+        36 (18.4 %)     37 (40.7 %)     38 (27.1 %)     39 (31.0 %)
+        40 (5.2 %)      41 (31.7 %)     42 (67.7 %)     43 (98.4 %)
+        44 (100.0 %)    45 (100.0 %)    46 (5.5 %)      47 (18.6 %)
+        Total: 2249.7%
+Initial condition solution time: CPU = 539 us, elapsed = 541.925 us.
+Intrinsic tran analysis time:    CPU = 24.013 ms, elapsed = 12.1009 ms.
+Total time required for tran analysis `tran': CPU = 26.298 ms, elapsed = 13.3891 ms, util. = 196%.
+Time accumulated: CPU = 3.19002 s, elapsed = 3.15252 s.
+Peak resident memory used = 215 Mbytes.
 
 Licensing Information:
 Lic Summary:
-[01:18:02.183403] Cdslmd servers:/eda/cadence/license.dat
-[01:18:02.707719] Feature usage summary:
-[01:18:02.707724] Virtuoso_Spectre
+[01:37:33.140530] Cdslmd servers:/eda/cadence/license.dat
+[01:37:33.664855] Feature usage summary:
+[01:37:33.664860] Virtuoso_Spectre
 
 
-Aggregate audit (1:18:02 AM, Sun Jun 7, 2026):
-Time used: CPU = 3.41 s, elapsed = 3.41 s, util. = 100%.
-Time spent in licensing: elapsed = 334 ms, percentage of total = 9.8%.
-Peak memory used = 218 Mbytes.
-Simulation started at: 1:17:59 AM, Sun Jun 7, 2026, ended at: 1:18:02 AM, Sun Jun 7, 2026, with elapsed time (wall clock): 3.41 s.
+Aggregate audit (1:37:33 AM, Sun Jun 7, 2026):
+Time used: CPU = 3.19 s, elapsed = 3.19 s, util. = 100%.
+Time spent in licensing: elapsed = 261 ms, percentage of total = 8.16%.
+Peak memory used = 216 Mbytes.
+Simulation started at: 1:37:30 AM, Sun Jun 7, 2026, ended at: 1:37:33 AM, Sun Jun 7, 2026, with elapsed time (wall clock): 3.19 s.
 spectre completes with 0 errors, 5 warnings, and 3 notices.

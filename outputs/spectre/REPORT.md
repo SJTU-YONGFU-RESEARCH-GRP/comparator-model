@@ -1,6 +1,6 @@
 # comparator-model — bench summary
 
-- **Generated:** 2026-06-06 17:18:04 UTC
+- **Generated:** 2026-06-06 17:37:35 UTC
 - **Engine:** spectre
 
 ## Metrics
@@ -31,12 +31,12 @@
 | `kickback.use_case` | generic |
 | `kickback.v_diff_before_v` | -1e-06 |
 | `trip.engine` | spectre |
-| `trip.offset_error_lsb` | 1.813 |
-| `trip.offset_error_v` | 0.001771 |
+| `trip.offset_error_lsb` | 0 |
+| `trip.offset_error_v` | 0 |
 | `trip.port_style` | single_ended |
 | `trip.use_case` | generic |
 | `trip.v_ref_expected_v` | 0.5 |
-| `trip.v_trip_v` | 0.5018 |
+| `trip.v_trip_v` | 0.5 |
 
 ## Figures
 

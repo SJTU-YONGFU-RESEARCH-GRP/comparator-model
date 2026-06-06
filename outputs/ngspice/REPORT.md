@@ -1,6 +1,6 @@
 # comparator-model — bench summary
 
-- **Generated:** 2026-06-06 17:17:51 UTC
+- **Generated:** 2026-06-06 17:37:23 UTC
 - **Engine:** ngspice
 
 ## Metrics
@@ -12,7 +12,7 @@
 | `delay.overdrive_v` | 0.01 |
 | `delay.port_style` | single_ended |
 | `delay.t_pd_measured_s` | 1.029e-07 |
-| `delay.t_pd_model_s` | 1.029e-07 |
+| `delay.t_pd_model_s` | 1.001e-07 |
 | `delay.use_case` | generic |
 | `hysteresis.engine` | ngspice |
 | `hysteresis.hysteresis_config_v` | 0 |
@@ -31,12 +31,12 @@
 | `kickback.use_case` | generic |
 | `kickback.v_diff_before_v` | -1e-06 |
 | `trip.engine` | ngspice |
-| `trip.offset_error_lsb` | 1.886 |
-| `trip.offset_error_v` | 0.001841 |
+| `trip.offset_error_lsb` | 0 |
+| `trip.offset_error_v` | 0 |
 | `trip.port_style` | single_ended |
 | `trip.use_case` | generic |
 | `trip.v_ref_expected_v` | 0.5 |
-| `trip.v_trip_v` | 0.5018 |
+| `trip.v_trip_v` | 0.5 |
 
 ## Figures
 
