@@ -1,0 +1,452 @@
+"""ngspice testbench generation and execution for comparator benches."""
+
+from __future__ import annotations
+
+import shutil
+import subprocess
+from dataclasses import dataclass
+from datetime import datetime, timezone
+from pathlib import Path
+
+import numpy as np
+from numpy.typing import NDArray
+
+from comparator_model.config import (
+    BenchSweepConfig,
+    ComparatorConfig,
+    ComparatorImpairmentConfig,
+    ComparatorMode,
+    PortStyle,
+)
+from comparator_model.io import (
+    clock_pulse_waveform,
+    package_root,
+    read_waveform_csv,
+    read_waveform_wrdata,
+    rising_edge_indices,
+    write_waveform_csv,
+)
+from comparator_model.model import (
+    ComparatorState,
+    apply_hysteresis,
+    comparator_step,
+    effective_differential,
+)
+
+
+@dataclass(frozen=True)
+class NgspiceRunResult:
+    """Artifacts produced by an ngspice simulation."""
+
+    netlist_path: Path
+    wrdata_path: Path
+    log_path: Path
+    csv_path: Path
+    include_dir: Path
+
+
+class NgspiceNotFoundError(RuntimeError):
+    """Raised when the ``ngspice`` executable is not on PATH."""
+
+
+def find_ngspice_executable() -> str | None:
+    """Return the ngspice binary path, or None when not installed."""
+    for name in ("ngspice", "ngspice-shared"):
+        found = shutil.which(name)
+        if found:
+            return found
+    return None
+
+
+def require_ngspice() -> str:
+    """Return the ngspice binary path or raise ``NgspiceNotFoundError``."""
+    found = find_ngspice_executable()
+    if found is None:
+        raise NgspiceNotFoundError(
+            "ngspice not found on PATH. Install ngspice or use the Python engine."
+        )
+    return found
+
+
+def _format_value(value: float | int) -> str:
+    if isinstance(value, int):
+        return str(value)
+    return f"{value:.12g}"
+
+
+def _mode_id(cfg: ComparatorConfig) -> int:
+    return {
+        ComparatorMode.CONTINUOUS: 0,
+        ComparatorMode.CLOCKED: 1,
+        ComparatorMode.LATCHED: 2,
+    }[cfg.mode]
+
+
+def _port_style_id(cfg: ComparatorConfig) -> int:
+    return 0 if cfg.port_style == PortStyle.DIFFERENTIAL else 1
+
+
+def _comparator_param_block(cfg: ComparatorConfig, imp: ComparatorImpairmentConfig) -> str:
+    return f"""
+.param MODE={_mode_id(cfg)}
+.param PORT_STYLE={_port_style_id(cfg)}
+.param OFFSET_V={_format_value(imp.offset_v)}
+.param HYSTERESIS_V={_format_value(imp.hysteresis_v)}
+.param VREF_V={_format_value(cfg.effective_vref_v())}
+.param VOH_V={_format_value(cfg.voh_v)}
+.param VOL_V={_format_value(cfg.vol_v)}
+.param R_OUT_OHM={_format_value(imp.r_out_ohm)}
+.param C_LOAD_F={_format_value(imp.c_load_f)}
+.param T_PD_MIN={_format_value(imp.t_pd_min_s)}
+.param K_RC={_format_value(imp.k_rc)}
+.param K_OD={_format_value(imp.k_od)}
+.param V_OD_MIN={_format_value(imp.v_od_min_v)}
+.param KICKBACK_Q={_format_value(imp.kickback_coulombs)}
+.param CIN_P={_format_value(imp.cin_p_f)}
+.param CIN_N={_format_value(imp.cin_n_f)}
+.param SIGMA_NOISE={_format_value(imp.sigma_noise_v)}
+.param THRESHOLD_OFFSET_V={_format_value(imp.threshold_offset_at(cfg.flash_index))}
+.param T_RESOLVE_0={_format_value(imp.t_resolve_0_s)}
+.param K_META={_format_value(imp.k_meta)}
+.param V_META={_format_value(imp.v_meta_v)}
+.param FS={_format_value(cfg.fs_hz)}
+""".strip()
+
+
+def _comparator_behavioral_block() -> str:
+    return """
+* Behavioral comparator front-end (matches veriloga/configurable_comparator.va)
+Bv_diff v_diff 0 V={
++  (PORT_STYLE==0)
++    ? (V(vip)-V(vin)-OFFSET_V-THRESHOLD_OFFSET_V)
++    : (V(vip)-VREF_V-OFFSET_V-THRESHOLD_OFFSET_V)
++ }
+Bv_diff_eff v_diff_eff 0 V={
++  V(v_diff) - ((V(v_out_logic)>0.5) ? 1 : -1)*HYSTERESIS_V/2
++ }
+Bv_out_logic v_out_logic 0 V={
++  (V(v_diff_eff)>0) ? 1 : 0
++ }
+Rout v_out_logic v_out_mid R_OUT_OHM
+Cload v_out_mid 0 C_LOAD_F
+Bv_out v_out 0 V={ (V(v_out_mid)>0.5*(VOH_V+VOL_V)) ? VOH_V : VOL_V }
+Vclk clk 0 PULSE(0 1 0 100p 100p {0.5/FS} {1/FS})
+""".strip()
+
+
+def _render_pwl_source(
+    name: str,
+    node: str,
+    time: NDArray[np.float64],
+    values: NDArray[np.float64],
+) -> str:
+    points = [f"+ {t:.12e} {v:.12e}" for t, v in zip(time, values)]
+    return f"{name} {node} 0 PWL(\n" + "\n".join(points) + "\n+ )"
+
+
+def _needs_python_finalize(cfg: ComparatorConfig, imp: ComparatorImpairmentConfig) -> bool:
+    """Return True when decision must finish in Python for seed / clock parity."""
+    return (
+        cfg.mode != ComparatorMode.CONTINUOUS
+        or imp.sigma_noise_v > 0.0
+        or imp.hysteresis_v > 0.0
+        or imp.kickback_coulombs != 0.0
+    )
+
+
+def _finalize_comparator_waveform(
+    waveform: dict[str, NDArray[np.float64]],
+    cfg: ComparatorConfig,
+    imp: ComparatorImpairmentConfig,
+) -> dict[str, NDArray[np.float64]]:
+    """Replay comparator decisions on exported ngspice waveforms."""
+    time = waveform["time"]
+    vip = waveform["vip"]
+    vin = waveform.get("vin", np.full_like(vip, cfg.vref_v))
+    clk = waveform.get("clk")
+    if clk is None:
+        clk = clock_pulse_waveform(time, cfg.fs_hz)
+
+    rng = np.random.default_rng(imp.noise_seed)
+    state = ComparatorState(prev_v_out=cfg.vol_v)
+    v_out = np.full(len(time), cfg.vol_v, dtype=np.float64)
+    v_diff_arr = np.zeros(len(time), dtype=np.float64)
+    update_times: list[float] = [float(time[0]) if len(time) else 0.0]
+    update_levels: list[float] = [cfg.vol_v]
+    clocked = cfg.mode != ComparatorMode.CONTINUOUS
+    edge_set = set(int(i) for i in rising_edge_indices(clk)) if clocked else set(range(len(time)))
+
+    for idx in range(len(time)):
+        clk_rising = idx in edge_set if clocked else True
+        state, result = comparator_step(
+            float(vip[idx]),
+            float(vin[idx]),
+            cfg,
+            imp,
+            state,
+            clk_rising=clk_rising,
+            rng=rng,
+        )
+        if result.decided:
+            v_diff_arr[idx] = result.v_diff_eff
+            t_delay = result.t_pd_s
+            if cfg.mode == ComparatorMode.LATCHED:
+                t_delay += result.t_resolve_s
+            update_times.append(float(time[idx]) + t_delay)
+            update_levels.append(result.v_out)
+        else:
+            raw = effective_differential(
+                float(vip[idx]),
+                float(vin[idx]),
+                cfg,
+                imp,
+                index=cfg.flash_index,
+            )
+            v_diff_arr[idx] = apply_hysteresis(raw, state.prev_decision, imp.hysteresis_v)
+
+    update_times_arr = np.asarray(update_times, dtype=np.float64)
+    level_idx = np.searchsorted(update_times_arr, time, side="right") - 1
+    level_idx = np.clip(level_idx, 0, len(update_levels) - 1)
+    v_out = np.asarray([update_levels[i] for i in level_idx], dtype=np.float64)
+
+    return {
+        "time": time,
+        "vip": vip,
+        "vin": vin,
+        "clk": clk,
+        "v_diff": v_diff_arr,
+        "v_out": v_out,
+    }
+
+
+def render_trip_sweep_netlist(
+    cfg: ComparatorConfig,
+    imp: ComparatorImpairmentConfig,
+    *,
+    bench: BenchSweepConfig | None = None,
+) -> str:
+    """Render the ngspice trip / offset sweep netlist."""
+    sweep = bench or BenchSweepConfig()
+    vref = cfg.effective_vref_v()
+    num_points = sweep.vip_points
+    t_stop = num_points / cfg.fs_hz
+    dt = 1.0 / cfg.fs_hz
+    time = np.arange(num_points, dtype=np.float64) * dt
+    vip = np.linspace(vref - sweep.vip_span_v, vref + sweep.vip_span_v, num_points)
+    vin = np.full(num_points, cfg.vref_v, dtype=np.float64)
+    vip_source = _render_pwl_source("Vvip", "vip", time, vip)
+    vin_source = _render_pwl_source("Vvin", "vin", time, vin)
+    stop_before_finalize = _needs_python_finalize(cfg, imp)
+    wrdata_signals = (
+        "v(vip) v(vin) v(clk) v(v_diff)"
+        if stop_before_finalize
+        else "v(vip) v(vin) v(clk) v(v_out)"
+    )
+
+    return f"""
+* Trip / offset sweep for configurable comparator (ngspice behavioral)
+* Reference model: veriloga/configurable_comparator.va
+{_comparator_param_block(cfg, imp)}
+.param VIP_SPAN={_format_value(sweep.vip_span_v)}
+.param VIP_POINTS={num_points}
+.param DT={dt}
+.param TSTOP={t_stop}
+
+.options delmax={dt:.12e} maxstep={dt:.12e}
+{vip_source}
+{vin_source}
+{_comparator_behavioral_block()}
+
+.control
+tran {dt:.12e} {t_stop:.12e}
+set wr_singlescale
+wrdata $wrdata {wrdata_signals}
+.endc
+.end
+""".strip()
+
+
+def render_delay_step_netlist(
+    cfg: ComparatorConfig,
+    imp: ComparatorImpairmentConfig,
+    *,
+    bench: BenchSweepConfig | None = None,
+) -> str:
+    """Render the ngspice propagation-delay step netlist."""
+    sweep = bench or BenchSweepConfig()
+    vref = cfg.effective_vref_v()
+    overdrive = sweep.overdrive_v
+    num_periods = sweep.num_periods
+    dt = 1.0 / cfg.fs_hz / 20.0
+    t_stop = num_periods / cfg.fs_hz
+    t_step = 1.0 / cfg.fs_hz
+    time = np.arange(0.0, t_stop + dt, dt, dtype=np.float64)
+    vip = np.full(len(time), vref, dtype=np.float64)
+    vip[time >= t_step] = vref + overdrive
+    vin = np.full(len(time), cfg.vref_v, dtype=np.float64)
+    vip_source = _render_pwl_source("Vvip", "vip", time, vip)
+    vin_source = _render_pwl_source("Vvin", "vin", time, vin)
+    stop_before_finalize = _needs_python_finalize(cfg, imp)
+    wrdata_signals = (
+        "v(vip) v(vin) v(clk) v(v_diff)"
+        if stop_before_finalize
+        else "v(vip) v(vin) v(clk) v(v_out)"
+    )
+
+    return f"""
+* Propagation-delay step bench for configurable comparator (ngspice behavioral)
+* Reference model: veriloga/configurable_comparator.va
+{_comparator_param_block(cfg, imp)}
+.param OVERDRIVE_V={_format_value(overdrive)}
+.param T_STEP={t_step}
+.param DT={dt}
+.param TSTOP={t_stop}
+
+.options delmax={dt:.12e} maxstep={dt:.12e}
+{vip_source}
+{vin_source}
+{_comparator_behavioral_block()}
+
+.control
+tran {dt:.12e} {t_stop:.12e}
+set wr_singlescale
+wrdata $wrdata {wrdata_signals}
+.endc
+.end
+""".strip()
+
+
+def _substitute_run_paths(netlist: str, wrdata_path: Path) -> str:
+    return netlist.replace("$wrdata", str(wrdata_path.resolve()))
+
+
+def run_ngspice_netlist(
+    *,
+    netlist_text: str,
+    netlist_path: Path,
+    wrdata_path: Path,
+    csv_path: Path,
+    log_path: Path,
+    cfg: ComparatorConfig,
+    imp: ComparatorImpairmentConfig,
+) -> NgspiceRunResult:
+    """Write, execute, and convert an ngspice netlist."""
+    include_dir = netlist_path.parent / "includes"
+    netlist_path.parent.mkdir(parents=True, exist_ok=True)
+    include_dir.mkdir(parents=True, exist_ok=True)
+    wrdata_path.parent.mkdir(parents=True, exist_ok=True)
+    rendered = _substitute_run_paths(netlist_text, wrdata_path)
+    netlist_path.write_text(rendered, encoding="utf-8")
+
+    executable = require_ngspice()
+    cmd = [executable, "-b", str(netlist_path.resolve())]
+    header = [
+        f"# ngspice simulation log: {netlist_path.name}",
+        f"Generated: {datetime.now(tz=timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}",
+        "Engine: ngspice behavioral netlist (reference: configurable_comparator.va)",
+        f"Netlist: {netlist_path.resolve()}",
+        f"Command: {' '.join(cmd)}",
+        "",
+    ]
+    log_path.parent.mkdir(parents=True, exist_ok=True)
+    with log_path.open("w", encoding="utf-8") as log_file:
+        log_file.write("\n".join(header))
+        log_file.flush()
+        subprocess.run(
+            cmd,
+            check=True,
+            cwd=netlist_path.parent,
+            stdout=log_file,
+            stderr=subprocess.STDOUT,
+            text=True,
+        )
+
+    analog_signal = "v_diff" if _needs_python_finalize(cfg, imp) else "v_out"
+    waveform = read_waveform_wrdata(wrdata_path, analog_signal=analog_signal)
+    if _needs_python_finalize(cfg, imp):
+        waveform = _finalize_comparator_waveform(waveform, cfg, imp)
+    elif "v_out" not in waveform:
+        waveform["v_out"] = waveform.pop(analog_signal, np.zeros_like(waveform["time"]))
+    write_waveform_csv(csv_path, waveform)
+    _write_behavioral_snapshot(netlist_path.parent)
+    return NgspiceRunResult(
+        netlist_path=netlist_path.resolve(),
+        wrdata_path=wrdata_path.resolve(),
+        log_path=log_path.resolve(),
+        csv_path=csv_path.resolve(),
+        include_dir=include_dir.resolve(),
+    )
+
+
+def _write_behavioral_snapshot(netlist_dir: Path) -> None:
+    snapshot = netlist_dir / "comparator_behavioral.inc"
+    snapshot.write_text(_comparator_behavioral_block() + "\n", encoding="utf-8")
+
+
+def run_trip_sweep_testbench(
+    *,
+    output_dir: Path,
+    cfg: ComparatorConfig,
+    imp: ComparatorImpairmentConfig,
+    bench: BenchSweepConfig | None = None,
+    log_path: Path | None = None,
+) -> dict[str, NDArray[np.float64]]:
+    """Run the ngspice trip sweep and return waveform data."""
+    netlist_dir = output_dir / "ngspice"
+    logs_dir = output_dir / "logs"
+    logs_dir.mkdir(parents=True, exist_ok=True)
+    result = run_ngspice_netlist(
+        netlist_text=render_trip_sweep_netlist(cfg, imp, bench=bench),
+        netlist_path=netlist_dir / "trip_sweep.cir",
+        wrdata_path=logs_dir / "ngspice_trip_sweep.wrdata",
+        csv_path=output_dir / "trip_waveform.csv",
+        log_path=log_path or logs_dir / "ngspice_trip_sweep.log",
+        cfg=cfg,
+        imp=imp,
+    )
+    return read_waveform_csv(result.csv_path)
+
+
+def run_delay_step_testbench(
+    *,
+    output_dir: Path,
+    cfg: ComparatorConfig,
+    imp: ComparatorImpairmentConfig,
+    bench: BenchSweepConfig | None = None,
+    log_path: Path | None = None,
+) -> dict[str, NDArray[np.float64]]:
+    """Run the ngspice delay step bench and return waveform data."""
+    netlist_dir = output_dir / "ngspice"
+    logs_dir = output_dir / "logs"
+    logs_dir.mkdir(parents=True, exist_ok=True)
+    result = run_ngspice_netlist(
+        netlist_text=render_delay_step_netlist(cfg, imp, bench=bench),
+        netlist_path=netlist_dir / "delay_step.cir",
+        wrdata_path=logs_dir / "ngspice_delay_step.wrdata",
+        csv_path=output_dir / "delay_waveform.csv",
+        log_path=log_path or logs_dir / "ngspice_delay_step.log",
+        cfg=cfg,
+        imp=imp,
+    )
+    return read_waveform_csv(result.csv_path)
+
+
+def render_netlist_from_template(
+    template_path: Path,
+    cfg: ComparatorConfig,
+    imp: ComparatorImpairmentConfig,
+    *,
+    bench: BenchSweepConfig | None = None,
+) -> str:
+    """Render a repository template netlist with configuration parameters."""
+    stem = template_path.stem
+    if stem == "trip_sweep":
+        return render_trip_sweep_netlist(cfg, imp, bench=bench)
+    if stem == "delay_step":
+        return render_delay_step_netlist(cfg, imp, bench=bench)
+    msg = f"Unsupported ngspice template: {template_path.name}"
+    raise ValueError(msg)
+
+
+def default_template_dir() -> Path:
+    return package_root() / "testbench" / "ngspice"

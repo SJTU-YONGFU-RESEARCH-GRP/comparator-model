@@ -1,0 +1,40 @@
+* Propagation-delay step bench for configurable comparator (ngspice reference)
+* Step vip by OVERDRIVE_V one clock period after t=0; measure v_out crossing.
+
+.param MODE=1
+.param PORT_STYLE=1
+.param OFFSET_V=0.0
+.param HYSTERESIS_V=0.0
+.param VREF_V=0.5
+.param VOH_V=1.0
+.param VOL_V=0.0
+.param R_OUT_OHM=500
+.param C_LOAD_F=100e-15
+.param T_PD_MIN=50e-12
+.param K_RC=1.0
+.param K_OD=1e-9
+.param V_OD_MIN=1e-6
+.param KICKBACK_Q=0.0
+.param CIN_P=100e-15
+.param CIN_N=100e-15
+.param SIGMA_NOISE=0.0
+.param THRESHOLD_OFFSET_V=0.0
+.param T_RESOLVE_0=100e-12
+.param K_META=1.0
+.param V_META=1e-3
+.param FS=1e6
+.param OVERDRIVE_V=10m
+.param T_STEP=1/FS
+.param DT=T_STEP/20
+.param TSTOP=5/FS
+
+Vvip vip 0 PWL(0 {VREF_V} {T_STEP} {VREF_V+OVERDRIVE_V} {TSTOP} {VREF_V+OVERDRIVE_V})
+Vvin vin 0 DC {VREF_V}
+.include comparator_behavioral.inc
+
+.control
+tran {DT} {TSTOP}
+set wr_singlescale
+wrdata delay_step.raw v(vip) v(vin) v(clk) v(v_out)
+.endc
+.end

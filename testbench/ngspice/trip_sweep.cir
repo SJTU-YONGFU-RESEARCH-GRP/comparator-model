@@ -1,0 +1,43 @@
+* Trip / offset sweep for configurable comparator (ngspice reference)
+* Default parameters match ComparatorConfig / ComparatorImpairmentConfig.
+* Regenerated netlists are written to <output-dir>/ngspice/ by ngspice_engine.py.
+
+.param MODE=1
+.param PORT_STYLE=1
+.param OFFSET_V=0.0
+.param HYSTERESIS_V=0.0
+.param VREF_V=0.5
+.param VOH_V=1.0
+.param VOL_V=0.0
+.param R_OUT_OHM=500
+.param C_LOAD_F=100e-15
+.param T_PD_MIN=50e-12
+.param K_RC=1.0
+.param K_OD=1e-9
+.param V_OD_MIN=1e-6
+.param KICKBACK_Q=0.0
+.param CIN_P=100e-15
+.param CIN_N=100e-15
+.param SIGMA_NOISE=0.0
+.param THRESHOLD_OFFSET_V=0.0
+.param T_RESOLVE_0=100e-12
+.param K_META=1.0
+.param V_META=1e-3
+.param FS=1e6
+.param VIP_SPAN=0.2
+.param VIP_POINTS=500
+.param DT=1/FS
+.param TSTOP=VIP_POINTS*DT
+.param VIP_START=VREF_V-VIP_SPAN
+.param VIP_STOP=VREF_V+VIP_SPAN
+
+Vvip vip 0 PWL(0 {VIP_START} {TSTOP} {VIP_STOP})
+Vvin vin 0 DC {VREF_V}
+.include comparator_behavioral.inc
+
+.control
+tran {DT} {TSTOP}
+set wr_singlescale
+wrdata trip_sweep.raw v(vip) v(vin) v(clk) v(v_out)
+.endc
+.end
