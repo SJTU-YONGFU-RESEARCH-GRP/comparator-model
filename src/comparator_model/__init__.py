@@ -23,7 +23,7 @@ from comparator_model.dynamic import (
     simulate_delay,
     simulate_delay_vs_cload,
 )
-from comparator_model.kickback import KickbackResult, simulate_kickback
+from comparator_model.kickback import KickbackResult, kickback_from_waveform, simulate_kickback
 from comparator_model.model import (
     ComparatorState,
     ComparatorStepResult,
@@ -45,6 +45,7 @@ from comparator_model.static import (
     TripMetrics,
     TripWaveform,
     compute_trip_metrics,
+    hysteresis_from_concatenated_waveform,
     plot_hysteresis,
     plot_trip_sweep,
     simulate_hysteresis_sweep,
@@ -83,7 +84,9 @@ __all__ = [
     "effective_differential",
     "flash_decision",
     "format_compare_table",
+    "hysteresis_from_concatenated_waveform",
     "kickback_deltas",
+    "kickback_from_waveform",
     "plot_delay",
     "plot_delay_vs_cload",
     "plot_hysteresis",

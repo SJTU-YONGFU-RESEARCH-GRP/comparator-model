@@ -23,8 +23,13 @@ from comparator_model.cli_helpers import (
     build_impairment_config,
     resolve_engine_label,
 )
-from comparator_model.kickback import simulate_kickback
+from comparator_model.kickback import kickback_from_waveform, simulate_kickback
+from comparator_model.ngspice_engine import NgspiceNotFoundError, run_kickback_step_testbench
 from comparator_model.report import write_metrics_json
+from comparator_model.spectre_engine import (
+    SpectreNotFoundError,
+    run_kickback_step_testbench as run_spectre_kickback,
+)
 
 METRICS_FILENAME = "comparator_metrics.json"
 
@@ -59,17 +64,48 @@ def main() -> int:
     output_dir = Path(args.output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
 
-    if args.simulator != "python":
-        print(
-            f"warning: kickback bench uses Python macromodel ({args.simulator} engine not wired)",
-            file=sys.stderr,
-        )
-
-    result = simulate_kickback(
-        cfg,
-        imp,
-        vip_near_trip_v=args.vip_near_trip_v,
-    )
+    try:
+        if args.simulator == "python":
+            result = simulate_kickback(
+                cfg,
+                imp,
+                vip_near_trip_v=args.vip_near_trip_v,
+            )
+        elif args.simulator == "ngspice":
+            raw = run_kickback_step_testbench(
+                output_dir=output_dir,
+                cfg=cfg,
+                imp=imp,
+                vip_near_trip_v=args.vip_near_trip_v,
+            )
+            result = kickback_from_waveform(
+                raw["time"],
+                raw["vip"],
+                raw["vin"],
+                raw["v_out"],
+                cfg,
+                imp,
+            )
+        elif args.simulator == "spectre":
+            raw = run_spectre_kickback(
+                output_dir=output_dir,
+                cfg=cfg,
+                imp=imp,
+                vip_near_trip_v=args.vip_near_trip_v,
+            )
+            result = kickback_from_waveform(
+                raw["time"],
+                raw["vip"],
+                raw["vin"],
+                raw["v_out"],
+                cfg,
+                imp,
+            )
+        else:
+            raise ValueError(f"Unknown simulator: {args.simulator}")
+    except (NgspiceNotFoundError, SpectreNotFoundError) as exc:
+        print(str(exc), file=sys.stderr)
+        return 1
 
     kickback_payload = {
         "delta_vip_v": result["delta_vip_v"],

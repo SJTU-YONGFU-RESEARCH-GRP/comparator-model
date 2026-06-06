@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 import shutil
 import subprocess
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -47,6 +47,15 @@ _TRIP_VVIP_SOURCE = re.compile(
     r"VVIP \(vip 0\) vsource type=pwl \\\n\s*wave=\[[^\]]+\]",
     re.DOTALL,
 )
+_HYST_VVIP_SOURCE = re.compile(
+    r"VVIP \(vip 0\) vsource type=pwl \\\n\s*wave=\[[^\]]+\]",
+    re.DOTALL,
+)
+
+
+def _continuous_cfg(cfg: ComparatorConfig) -> ComparatorConfig:
+    """Return a continuous-mode config for native hysteresis/kickback benches."""
+    return replace(cfg, mode=ComparatorMode.CONTINUOUS)
 
 
 def _render_trip_vip_pwl_source(
@@ -59,6 +68,24 @@ def _render_trip_vip_pwl_source(
     dt = 1.0 / cfg.fs_hz
     time = np.arange(num_points, dtype=np.float64) * dt
     vip = np.linspace(vref - sweep.vip_span_v, vref + sweep.vip_span_v, num_points)
+    pairs = " ".join(f"{t:.12e} {v:.12e}" for t, v in zip(time, vip))
+    return f"VVIP (vip 0) vsource type=pwl wave=[{pairs}]"
+
+
+def _render_hysteresis_vip_pwl_source(
+    cfg: ComparatorConfig,
+    sweep: BenchSweepConfig,
+) -> str:
+    """Render up-then-down vip PWL for hysteresis characterization."""
+    vref = cfg.effective_vref_v()
+    num_points = sweep.vip_points
+    dt = 1.0 / cfg.fs_hz
+    vip_up = np.linspace(vref - sweep.vip_span_v, vref + sweep.vip_span_v, num_points)
+    vip_dn = vip_up[::-1]
+    time_up = np.arange(num_points, dtype=np.float64) * dt
+    time_dn = np.arange(num_points, 2 * num_points, dtype=np.float64) * dt
+    time = np.concatenate([time_up, time_dn])
+    vip = np.concatenate([vip_up, vip_dn])
     pairs = " ".join(f"{t:.12e} {v:.12e}" for t, v in zip(time, vip))
     return f"VVIP (vip 0) vsource type=pwl wave=[{pairs}]"
 
@@ -198,14 +225,17 @@ def render_spectre_netlist(
     cfg: ComparatorConfig,
     imp: ComparatorImpairmentConfig,
     bench: BenchSweepConfig | None = None,
+    vip_near_trip_v: float | None = None,
     repo_root: Path | None = None,
     va_path: Path | None = None,
 ) -> str:
     """Render a Spectre testbench with comparator settings."""
     sweep = bench or BenchSweepConfig()
-    vref = cfg.effective_vref_v()
+    native_bench = template_path.stem in {"hysteresis_sweep", "kickback_step"}
+    render_cfg = _continuous_cfg(cfg) if native_bench else cfg
+    vref = render_cfg.effective_vref_v()
     overrides: dict[str, str] = {
-        "mode": _spectre_parameter_value("mode", _mode_id(cfg)),
+        "mode": _spectre_parameter_value("mode", _mode_id(render_cfg)),
         "port_style": _spectre_parameter_value("port_style", _port_style_id(cfg)),
         "offset_v": _spectre_parameter_value("offset_v", imp.offset_v),
         "hysteresis_v": _spectre_parameter_value("hysteresis_v", imp.hysteresis_v),
@@ -242,6 +272,26 @@ def render_spectre_netlist(
             "t_stop",
             sweep.vip_points / cfg.fs_hz,
         )
+    elif template_path.stem == "hysteresis_sweep":
+        overrides["t_stop"] = _spectre_parameter_value(
+            "t_stop",
+            (2 * sweep.vip_points - 1) / cfg.fs_hz,
+        )
+    elif template_path.stem == "kickback_step":
+        if vip_near_trip_v is None:
+            vip_hi = (
+                vref
+                + imp.offset_v
+                + imp.threshold_offset_at(cfg.flash_index)
+                + 1e-6
+            )
+        else:
+            vip_hi = vip_near_trip_v
+        vip_lo = vip_hi - 2e-6
+        overrides["vip_hi"] = _spectre_parameter_value("vip_hi", vip_hi)
+        overrides["vip_lo"] = _spectre_parameter_value("vip_lo", vip_lo)
+        overrides["t_step"] = _spectre_parameter_value("t_step", 1.0 / cfg.fs_hz)
+        overrides["t_stop"] = _spectre_parameter_value("t_stop", 4.0 / cfg.fs_hz)
     elif template_path.stem == "delay_step":
         overrides["t_stop"] = _spectre_parameter_value(
             "t_stop",
@@ -260,6 +310,11 @@ def render_spectre_netlist(
     text = _PARAMETER_LINE.sub(_replace, text)
     if template_path.stem == "trip_sweep":
         text = _TRIP_VVIP_SOURCE.sub(_render_trip_vip_pwl_source(cfg, sweep), text)
+    elif template_path.stem == "hysteresis_sweep":
+        text = _HYST_VVIP_SOURCE.sub(
+            _render_hysteresis_vip_pwl_source(render_cfg, sweep),
+            text,
+        )
     if repo_root is not None:
         text = _absolutize_spectre_includes(text, repo_root, va_path=va_path)
     return text
@@ -285,6 +340,7 @@ def run_spectre_testbench(
     cfg: ComparatorConfig,
     imp: ComparatorImpairmentConfig,
     bench: BenchSweepConfig | None = None,
+    vip_near_trip_v: float | None = None,
     cleanup_ahdl_cache: bool = False,
 ) -> SpectreRunResult:
     """Run a Spectre testbench, export nutascii raw, and write analysis CSV."""
@@ -307,6 +363,7 @@ def run_spectre_testbench(
             cfg=cfg,
             imp=imp,
             bench=bench,
+            vip_near_trip_v=vip_near_trip_v,
             repo_root=repo_root,
             va_path=va_dst.resolve(),
         ),
@@ -359,6 +416,16 @@ def run_spectre_testbench(
         waveform = _finalize_comparator_waveform(
             waveform, cfg, imp, capture_policy=policy
         )
+    elif scs_path.stem in {"hysteresis_sweep", "kickback_step"}:
+        resample_cfg = _continuous_cfg(cfg)
+        if resample_cfg.fs_hz > 0.0 and len(waveform.get("time", [])) > 1:
+            dt_nom = 1.0 / resample_cfg.fs_hz
+            t_end = float(waveform["time"][-1])
+            time_uniform = np.arange(0.0, t_end + 0.5 * dt_nom, dt_nom, dtype=np.float64)
+            for key in ("vip", "vin", "clk", "v_out"):
+                if key in waveform:
+                    waveform[key] = np.interp(time_uniform, waveform["time"], waveform[key])
+            waveform["time"] = time_uniform
     write_waveform_csv(output_csv, waveform)
     return SpectreRunResult(
         netlist_path=run_scs_path.resolve(),
@@ -436,6 +503,54 @@ def run_delay_step_testbench(
         cfg=cfg,
         imp=imp,
         bench=bench,
+    )
+    return read_waveform_csv(result.csv_path)
+
+
+def run_hysteresis_sweep_testbench(
+    *,
+    output_dir: Path,
+    cfg: ComparatorConfig,
+    imp: ComparatorImpairmentConfig,
+    bench: BenchSweepConfig | None = None,
+    log_path: Path | None = None,
+) -> dict[str, NDArray[np.float64]]:
+    """Run the Spectre hysteresis sweep and return waveform data."""
+    repo = package_root()
+    logs_dir = output_dir / "logs"
+    logs_dir.mkdir(parents=True, exist_ok=True)
+    result = run_spectre_testbench(
+        repo_root=repo,
+        scs_path=repo / "testbench" / "spectre" / "hysteresis_sweep.scs",
+        output_csv=output_dir / "hysteresis_waveform.csv",
+        log_path=log_path or logs_dir / "spectre_hysteresis_sweep.log",
+        cfg=cfg,
+        imp=imp,
+        bench=bench,
+    )
+    return read_waveform_csv(result.csv_path)
+
+
+def run_kickback_step_testbench(
+    *,
+    output_dir: Path,
+    cfg: ComparatorConfig,
+    imp: ComparatorImpairmentConfig,
+    vip_near_trip_v: float | None = None,
+    log_path: Path | None = None,
+) -> dict[str, NDArray[np.float64]]:
+    """Run the Spectre kickback toggle bench and return waveform data."""
+    repo = package_root()
+    logs_dir = output_dir / "logs"
+    logs_dir.mkdir(parents=True, exist_ok=True)
+    result = run_spectre_testbench(
+        repo_root=repo,
+        scs_path=repo / "testbench" / "spectre" / "kickback_step.scs",
+        output_csv=output_dir / "kickback_waveform.csv",
+        log_path=log_path or logs_dir / "spectre_kickback_step.log",
+        cfg=cfg,
+        imp=imp,
+        vip_near_trip_v=vip_near_trip_v,
     )
     return read_waveform_csv(result.csv_path)
 

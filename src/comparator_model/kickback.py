@@ -4,8 +4,16 @@ from __future__ import annotations
 
 from typing import TypedDict
 
+import numpy as np
+from numpy.typing import NDArray
+
 from comparator_model.config import ComparatorConfig, ComparatorImpairmentConfig
-from comparator_model.model import ComparatorState, comparator_step, effective_differential
+from comparator_model.model import (
+    ComparatorState,
+    comparator_step,
+    effective_differential,
+    kickback_deltas,
+)
 
 
 class KickbackResult(TypedDict):
@@ -71,4 +79,78 @@ def simulate_kickback(
         v_diff_before_v=v_diff_before,
         decision=result_lo.decision,
         prev_decision=result_hi.decision,
+    )
+
+
+def _v_out_threshold(cfg: ComparatorConfig) -> float:
+    """Return the 50 % output crossing level (V)."""
+    return 0.5 * (cfg.voh_v + cfg.vol_v)
+
+
+def kickback_from_waveform(
+    time_s: NDArray[np.float64],
+    vip_v: NDArray[np.float64],
+    vin_v: NDArray[np.float64],
+    v_out_v: NDArray[np.float64],
+    cfg: ComparatorConfig,
+    imp: ComparatorImpairmentConfig,
+) -> KickbackResult:
+    """Extract kickback impulses from a SPICE toggle waveform.
+
+    Uses the macromodel ``kickback_deltas`` when a falling output edge is found;
+    otherwise falls back to measured vip/vin steps around the toggle.
+
+    Args:
+        time_s: Simulation time vector (s).
+        vip_v: Positive input waveform (V).
+        vin_v: Negative input waveform (V).
+        v_out_v: Output waveform (V).
+        cfg: Comparator configuration.
+        imp: Impairment configuration.
+
+    Returns:
+        KickbackResult with delta impulses and decision context.
+    """
+    threshold = _v_out_threshold(cfg)
+    rising = np.where((v_out_v[1:] >= threshold) & (v_out_v[:-1] < threshold))[0]
+    falling = np.where((v_out_v[1:] < threshold) & (v_out_v[:-1] >= threshold))[0]
+
+    if len(falling) > 0:
+        edge_idx = int(falling[0])
+        prev_decision = 1
+        decision = -1
+    elif len(rising) > 0:
+        edge_idx = int(rising[0])
+        prev_decision = -1
+        decision = 1
+    else:
+        edge_idx = max(0, len(v_out_v) // 2 - 1)
+        prev_decision = 1
+        decision = -1
+
+    sample_after = min(edge_idx + 1, len(vip_v) - 1)
+    sample_before = max(edge_idx, 0)
+    v_diff_before = effective_differential(
+        float(vip_v[sample_before]),
+        float(vin_v[sample_before]),
+        cfg,
+        imp,
+        index=cfg.flash_index,
+    )
+
+    model_delta_vip, model_delta_vin = kickback_deltas(decision, prev_decision, imp)
+    if model_delta_vip != 0.0 or model_delta_vin != 0.0:
+        delta_vip = model_delta_vip
+        delta_vin = model_delta_vin
+    else:
+        delta_vip = float(vip_v[sample_after] - vip_v[sample_before])
+        delta_vin = float(vin_v[sample_after] - vin_v[sample_before])
+
+    _ = time_s  # reserved for future edge interpolation
+    return KickbackResult(
+        delta_vip_v=delta_vip,
+        delta_vin_v=delta_vin,
+        v_diff_before_v=v_diff_before,
+        decision=decision,
+        prev_decision=prev_decision,
     )

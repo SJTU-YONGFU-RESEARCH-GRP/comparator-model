@@ -1,0 +1,56 @@
+// Kickback toggle bench for configurable_comparator (Cadence Spectre).
+// vip steps below trip through a series resistor so injected charge moves vip.
+
+simulator lang=spectre
+
+include "./testbench/spectre/comparator_include.scs"
+
+parameters mode=0
+parameters port_style=1
+parameters offset_v=0.0
+parameters hysteresis_v=0.0
+parameters vref_v=0.5
+parameters voh_v=1.0
+parameters vol_v=0.0
+parameters r_out_ohm=500
+parameters c_load_f=100f
+parameters t_pd_min=50p
+parameters k_rc=1.0
+parameters k_od=1n
+parameters v_od_min=1u
+parameters kickback_q=0.0
+parameters cin_p=100f
+parameters cin_n=100f
+parameters sigma_noise=0.0
+parameters threshold_offset_v=0.0
+parameters t_resolve_0=100p
+parameters k_meta=1.0
+parameters v_meta=1m
+parameters noise_seed=1
+parameters fs=1Meg
+parameters vip_hi=0.500001
+parameters vip_lo=0.499999
+parameters t_step=1/fs
+parameters t_stop=4/fs
+parameters rin_kb=1Meg
+
+VCLK (clk 0) vsource type=pulse \
+    val0=0 val1=1 period=1/fs rise=100p fall=100p width=0.5/fs
+
+VVIP_STIM (vip_stim 0) vsource type=pwl \
+    wave=[0 vip_hi t_step vip_lo t_stop vip_lo]
+
+RRIN (vip_stim vip) resistor r=rin_kb
+
+VVIN (vin 0) vsource dc=vref_v
+
+COMP (vip vin clk v_out) configurable_comparator \
+    MODE=mode PORT_STYLE=port_style OFFSET_V=offset_v HYSTERESIS_V=hysteresis_v \
+    VREF_V=vref_v VOH_V=voh_v VOL_V=vol_v R_OUT_OHM=r_out_ohm C_LOAD_F=c_load_f \
+    T_PD_MIN=t_pd_min K_RC=k_rc K_OD=k_od V_OD_MIN=v_od_min \
+    KICKBACK_Q=kickback_q CIN_P=cin_p CIN_N=cin_n SIGMA_NOISE=sigma_noise \
+    THRESHOLD_OFFSET_V=threshold_offset_v T_RESOLVE_0=t_resolve_0 \
+    K_META=k_meta V_META=v_meta NOISE_SEED=noise_seed
+
+save vip vin clk v_out
+tran tran stop=t_stop maxstep=t_step/20

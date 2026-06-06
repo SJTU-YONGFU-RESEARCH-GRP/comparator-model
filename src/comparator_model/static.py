@@ -196,6 +196,46 @@ def simulate_hysteresis_sweep(
     )
 
 
+def hysteresis_from_concatenated_waveform(
+    vip: NDArray[np.float64],
+    v_out: NDArray[np.float64],
+    cfg: ComparatorConfig,
+    *,
+    num_points: int,
+) -> HysteresisWaveform:
+    """Build hysteresis metrics from an up-then-down SPICE waveform.
+
+    Args:
+        vip: Concatenated vip samples (up sweep followed by down sweep).
+        v_out: Comparator output samples aligned with ``vip``.
+        cfg: Comparator configuration.
+        num_points: Samples in each sweep leg.
+
+    Returns:
+        HysteresisWaveform with measured trip points and width.
+    """
+    if num_points <= 0 or len(vip) < 2 * num_points:
+        msg = f"Expected at least {2 * num_points} samples, got {len(vip)}"
+        raise ValueError(msg)
+
+    vip_up = vip[:num_points]
+    v_out_up = v_out[:num_points]
+    vip_dn_leg = vip[num_points : 2 * num_points]
+    v_out_dn = v_out[num_points : 2 * num_points]
+    v_trip_up = _detect_trip_vip(vip_up, v_out_up, cfg)
+    v_trip_dn = _detect_trip_vip(vip_dn_leg, v_out_dn, cfg)
+    width = abs(v_trip_up - v_trip_dn)
+
+    return HysteresisWaveform(
+        vip_v=vip_up,
+        v_out_up_v=v_out_up,
+        v_out_dn_v=v_out_dn,
+        v_trip_up_v=v_trip_up,
+        v_trip_dn_v=v_trip_dn,
+        hysteresis_measured_v=width,
+    )
+
+
 def _apply_simple_style(ax: plt.Axes) -> None:
     """Apply minimal matplotlib axis styling."""
     ax.grid(alpha=0.35)

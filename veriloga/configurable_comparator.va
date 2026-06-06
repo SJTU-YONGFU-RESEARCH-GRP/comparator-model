@@ -69,21 +69,24 @@ module configurable_comparator(vip, vin, clk, v_out);
     real v_target;
     real n_noise;
     real sum_u;
-    real kb_delta_p;
-    real kb_delta_n;
+    real q_kb_p;
+    real q_kb_n;
     real t_out_delay;
     real clk_thresh;
 
     analog begin
         clk_thresh = 0.5;
-        kb_delta_p = 0.0;
-        kb_delta_n = 0.0;
+
+        I(vip) <+ ddt(q_kb_p);
+        I(vin) <+ ddt(q_kb_n);
 
         @(initial_step) begin
             d_prev = -1;
             decision = -1;
             edge_count = 0;
             t_delay = 0.0;
+            q_kb_p = 0.0;
+            q_kb_n = 0.0;
         end
 
         if (PORT_STYLE == 0)
@@ -124,10 +127,10 @@ module configurable_comparator(vip, vin, clk, v_out);
 
                 if (decision != d_prev) begin
                     kb_sign = decision - d_prev;
-                    if (KICKBACK_Q != 0.0 && CIN_P > 0.0)
-                        kb_delta_p = -kb_sign * KICKBACK_Q / CIN_P;
-                    if (KICKBACK_Q != 0.0 && CIN_N > 0.0)
-                        kb_delta_n = kb_sign * KICKBACK_Q / CIN_N;
+                    if (KICKBACK_Q != 0.0) begin
+                        q_kb_p = q_kb_p - kb_sign * KICKBACK_Q;
+                        q_kb_n = q_kb_n + kb_sign * KICKBACK_Q;
+                    end
                 end
 
                 d_prev = decision;
@@ -169,10 +172,10 @@ module configurable_comparator(vip, vin, clk, v_out);
 
                 if (decision != d_prev) begin
                     kb_sign = decision - d_prev;
-                    if (KICKBACK_Q != 0.0 && CIN_P > 0.0)
-                        kb_delta_p = -kb_sign * KICKBACK_Q / CIN_P;
-                    if (KICKBACK_Q != 0.0 && CIN_N > 0.0)
-                        kb_delta_n = kb_sign * KICKBACK_Q / CIN_N;
+                    if (KICKBACK_Q != 0.0) begin
+                        q_kb_p = q_kb_p - kb_sign * KICKBACK_Q;
+                        q_kb_n = q_kb_n + kb_sign * KICKBACK_Q;
+                    end
                 end
 
                 d_prev = decision;
@@ -191,9 +194,6 @@ module configurable_comparator(vip, vin, clk, v_out);
             t_out_delay = t_delay;
 
         V(v_out) <+ transition(v_target, t_out_delay, TR, TF);
-
-        // Kickback is modeled in Python (simulate_kickback); not driven here to
-        // avoid conflicting with external vsource stimuli on vip/vin.
     end
 
 endmodule
