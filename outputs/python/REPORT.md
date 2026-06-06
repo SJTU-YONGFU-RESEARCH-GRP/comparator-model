@@ -1,6 +1,6 @@
 # comparator-model — bench summary
 
-- **Generated:** 2026-06-06 17:37:18 UTC
+- **Generated:** 2026-06-06 23:00:42 UTC
 - **Engine:** python
 
 ## Metrics

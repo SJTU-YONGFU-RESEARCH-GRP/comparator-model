@@ -1,6 +1,6 @@
 # comparator-model — bench summary
 
-- **Generated:** 2026-06-06 17:37:23 UTC
+- **Generated:** 2026-06-06 23:00:48 UTC
 - **Engine:** ngspice
 
 ## Metrics
