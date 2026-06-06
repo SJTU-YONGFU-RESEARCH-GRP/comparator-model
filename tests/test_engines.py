@@ -14,7 +14,11 @@ from comparator_model.ngspice_engine import (
     render_trip_sweep_netlist,
     require_ngspice,
 )
-from comparator_model.spectre_engine import SpectreNotFoundError, find_spectre_executable
+from comparator_model.spectre_engine import (
+    SpectreNotFoundError,
+    find_spectre_executable,
+    render_spectre_netlist,
+)
 
 
 def _spectre_available() -> bool:
@@ -70,3 +74,15 @@ def test_render_ngspice_trip_netlist() -> None:
 def test_spectre_executable_discoverable() -> None:
     """Spectre binary is discoverable when installed."""
     assert find_spectre_executable()
+
+
+def test_render_spectre_trip_pwl_matches_ngspice_grid() -> None:
+    """Spectre trip bench uses the same N-point vip ramp as ngspice/Python."""
+    cfg = ComparatorConfig(vref_v=0.5, mode=ComparatorMode.CLOCKED)
+    imp = ComparatorImpairmentConfig()
+    repo = Path(__file__).resolve().parents[1]
+    template = repo / "testbench" / "spectre" / "trip_sweep.scs"
+    netlist = render_spectre_netlist(template, cfg=cfg, imp=imp)
+    assert "VVIP (vip 0) vsource type=pwl wave=[" in netlist
+    assert "vip_start t_stop vip_stop" not in netlist
+    assert netlist.count("e-") >= 500

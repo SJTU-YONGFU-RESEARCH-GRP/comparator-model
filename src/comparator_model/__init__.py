@@ -7,6 +7,7 @@ from comparator_model.compare import (
 )
 from comparator_model.config import (
     BenchSweepConfig,
+    CapturePolicy,
     ComparatorConfig,
     ComparatorImpairmentConfig,
     ComparatorMode,
@@ -58,6 +59,7 @@ __all__ = [
     "CloadDelayRow",
     "CloadDelayTable",
     "CompareResult",
+    "CapturePolicy",
     "ComparatorConfig",
     "ComparatorImpairmentConfig",
     "ComparatorMode",

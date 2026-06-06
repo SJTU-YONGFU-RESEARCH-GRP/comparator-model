@@ -17,7 +17,7 @@ def test_compare_module_smoke(tmp_path: Path) -> None:
     """compare_engine_metrics passes when engine metrics agree."""
     shared = {
         "trip": {"offset_error_v": 1e-4},
-        "delay": {"t_pd_measured_s": 80e-12},
+        "delay": {"t_pd_model_s": 80e-12},
         "hysteresis": {"hysteresis_measured_v": 2e-3},
         "kickback": {"delta_vip_v": -10e-3},
     }

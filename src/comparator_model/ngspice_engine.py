@@ -13,6 +13,7 @@ from numpy.typing import NDArray
 
 from comparator_model.config import (
     BenchSweepConfig,
+    CapturePolicy,
     ComparatorConfig,
     ComparatorImpairmentConfig,
     ComparatorMode,
@@ -158,12 +159,23 @@ def _finalize_comparator_waveform(
     waveform: dict[str, NDArray[np.float64]],
     cfg: ComparatorConfig,
     imp: ComparatorImpairmentConfig,
+    *,
+    capture_policy: CapturePolicy = CapturePolicy.CLOCK_EDGES,
 ) -> dict[str, NDArray[np.float64]]:
     """Replay comparator decisions on exported ngspice waveforms."""
     time = waveform["time"]
     vip = waveform["vip"]
     vin = waveform.get("vin", np.full_like(vip, cfg.vref_v))
     clk = waveform.get("clk")
+
+    if capture_policy == CapturePolicy.STATIC_RAMP and cfg.fs_hz > 0.0 and len(time) > 1:
+        dt_nom = 1.0 / cfg.fs_hz
+        t_end = float(waveform["time"][-1])
+        time = np.arange(0.0, t_end + 0.5 * dt_nom, dt_nom, dtype=np.float64)
+        vip = np.interp(time, waveform["time"], waveform["vip"])
+        vin = np.interp(time, waveform["time"], vin)
+        clk = None
+
     if clk is None:
         clk = clock_pulse_waveform(time, cfg.fs_hz)
 
@@ -171,10 +183,14 @@ def _finalize_comparator_waveform(
     state = ComparatorState(prev_v_out=cfg.vol_v)
     v_out = np.full(len(time), cfg.vol_v, dtype=np.float64)
     v_diff_arr = np.zeros(len(time), dtype=np.float64)
+    instant_output = capture_policy == CapturePolicy.STATIC_RAMP
     update_times: list[float] = [float(time[0]) if len(time) else 0.0]
     update_levels: list[float] = [cfg.vol_v]
     clocked = cfg.mode != ComparatorMode.CONTINUOUS
-    edge_set = set(int(i) for i in rising_edge_indices(clk)) if clocked else set(range(len(time)))
+    if not clocked or instant_output:
+        edge_set = set(range(len(time)))
+    else:
+        edge_set = set(int(i) for i in rising_edge_indices(clk))
 
     for idx in range(len(time)):
         clk_rising = idx in edge_set if clocked else True
@@ -189,11 +205,14 @@ def _finalize_comparator_waveform(
         )
         if result.decided:
             v_diff_arr[idx] = result.v_diff_eff
-            t_delay = result.t_pd_s
-            if cfg.mode == ComparatorMode.LATCHED:
-                t_delay += result.t_resolve_s
-            update_times.append(float(time[idx]) + t_delay)
-            update_levels.append(result.v_out)
+            if instant_output:
+                v_out[idx] = state.prev_v_out
+            else:
+                t_delay = result.t_pd_s
+                if cfg.mode == ComparatorMode.LATCHED:
+                    t_delay += result.t_resolve_s
+                update_times.append(float(time[idx]) + t_delay)
+                update_levels.append(result.v_out)
         else:
             raw = effective_differential(
                 float(vip[idx]),
@@ -203,11 +222,14 @@ def _finalize_comparator_waveform(
                 index=cfg.flash_index,
             )
             v_diff_arr[idx] = apply_hysteresis(raw, state.prev_decision, imp.hysteresis_v)
+            if instant_output:
+                v_out[idx] = state.prev_v_out
 
-    update_times_arr = np.asarray(update_times, dtype=np.float64)
-    level_idx = np.searchsorted(update_times_arr, time, side="right") - 1
-    level_idx = np.clip(level_idx, 0, len(update_levels) - 1)
-    v_out = np.asarray([update_levels[i] for i in level_idx], dtype=np.float64)
+    if not instant_output:
+        update_times_arr = np.asarray(update_times, dtype=np.float64)
+        level_idx = np.searchsorted(update_times_arr, time, side="right") - 1
+        level_idx = np.clip(level_idx, 0, len(update_levels) - 1)
+        v_out = np.asarray([update_levels[i] for i in level_idx], dtype=np.float64)
 
     return {
         "time": time,
@@ -364,7 +386,14 @@ def run_ngspice_netlist(
     analog_signal = "v_diff" if _needs_python_finalize(cfg, imp) else "v_out"
     waveform = read_waveform_wrdata(wrdata_path, analog_signal=analog_signal)
     if _needs_python_finalize(cfg, imp):
-        waveform = _finalize_comparator_waveform(waveform, cfg, imp)
+        policy = (
+            CapturePolicy.STATIC_RAMP
+            if netlist_path.stem == "trip_sweep"
+            else CapturePolicy.CLOCK_EDGES
+        )
+        waveform = _finalize_comparator_waveform(
+            waveform, cfg, imp, capture_policy=policy
+        )
     elif "v_out" not in waveform:
         waveform["v_out"] = waveform.pop(analog_signal, np.zeros_like(waveform["time"]))
     write_waveform_csv(csv_path, waveform)

@@ -27,7 +27,8 @@ from comparator_model.cli_helpers import (
     build_sweep_config,
     resolve_engine_label,
 )
-from comparator_model.config import BenchSweepConfig
+from comparator_model.config import BenchSweepConfig, ComparatorImpairmentConfig
+from comparator_model.model import propagation_delay_s
 from comparator_model.dynamic import (
     DelayWaveform,
     plot_delay,
@@ -76,6 +77,7 @@ def _merge_metrics(path: Path, section: str, payload: dict[str, Any]) -> None:
 def _csv_to_delay_waveform(
     data: dict[str, np.ndarray],
     cfg,
+    imp: ComparatorImpairmentConfig,
     *,
     overdrive_v: float,
 ) -> DelayWaveform:
@@ -107,13 +109,15 @@ def _csv_to_delay_waveform(
     else:
         t_pd_measured = 0.0
 
+    t_pd_model = propagation_delay_s(overdrive_v, imp)
+
     return DelayWaveform(
         time_s=time_s,
         vip_v=vip,
         v_out_v=v_out,
         clk=clk,
         t_pd_measured_s=t_pd_measured,
-        t_pd_model_s=t_pd_measured,
+        t_pd_model_s=t_pd_model,
     )
 
 
@@ -150,7 +154,9 @@ def main() -> int:
                 imp=imp,
                 bench=bench,
             )
-            waveform = _csv_to_delay_waveform(raw, cfg, overdrive_v=bench.overdrive_v)
+            waveform = _csv_to_delay_waveform(
+                raw, cfg, imp, overdrive_v=bench.overdrive_v
+            )
         elif args.simulator == "spectre":
             raw = run_spectre_delay(
                 output_dir=output_dir,
@@ -158,7 +164,9 @@ def main() -> int:
                 imp=imp,
                 bench=bench,
             )
-            waveform = _csv_to_delay_waveform(raw, cfg, overdrive_v=bench.overdrive_v)
+            waveform = _csv_to_delay_waveform(
+                raw, cfg, imp, overdrive_v=bench.overdrive_v
+            )
         else:
             raise ValueError(f"Unknown simulator: {args.simulator}")
     except (NgspiceNotFoundError, SpectreNotFoundError) as exc:

@@ -14,6 +14,7 @@ from numpy.typing import NDArray
 
 from comparator_model.config import (
     BenchSweepConfig,
+    CapturePolicy,
     ComparatorConfig,
     ComparatorImpairmentConfig,
     ComparatorMode,
@@ -42,6 +43,24 @@ _COMPARATOR_INCLUDE = re.compile(
     r'include\s+"\./testbench/spectre/comparator_include\.scs"\s*',
     re.IGNORECASE,
 )
+_TRIP_VVIP_SOURCE = re.compile(
+    r"VVIP \(vip 0\) vsource type=pwl \\\n\s*wave=\[[^\]]+\]",
+    re.DOTALL,
+)
+
+
+def _render_trip_vip_pwl_source(
+    cfg: ComparatorConfig,
+    sweep: BenchSweepConfig,
+) -> str:
+    """Render a multi-point PWL vip source matching ngspice/Python trip sweep."""
+    vref = cfg.effective_vref_v()
+    num_points = sweep.vip_points
+    dt = 1.0 / cfg.fs_hz
+    time = np.arange(num_points, dtype=np.float64) * dt
+    vip = np.linspace(vref - sweep.vip_span_v, vref + sweep.vip_span_v, num_points)
+    pairs = " ".join(f"{t:.12e} {v:.12e}" for t, v in zip(time, vip))
+    return f"VVIP (vip 0) vsource type=pwl wave=[{pairs}]"
 
 
 def find_spectre_executable() -> str:
@@ -239,6 +258,8 @@ def render_spectre_netlist(
         return match.group(0)
 
     text = _PARAMETER_LINE.sub(_replace, text)
+    if template_path.stem == "trip_sweep":
+        text = _TRIP_VVIP_SOURCE.sub(_render_trip_vip_pwl_source(cfg, sweep), text)
     if repo_root is not None:
         text = _absolutize_spectre_includes(text, repo_root, va_path=va_path)
     return text
@@ -330,7 +351,14 @@ def run_spectre_testbench(
         waveform["time"] = waveform.pop("TIME")
     waveform = _normalize_waveform_keys(waveform)
     if scs_path.stem in {"trip_sweep", "delay_step"}:
-        waveform = _finalize_comparator_waveform(waveform, cfg, imp)
+        policy = (
+            CapturePolicy.STATIC_RAMP
+            if scs_path.stem == "trip_sweep"
+            else CapturePolicy.CLOCK_EDGES
+        )
+        waveform = _finalize_comparator_waveform(
+            waveform, cfg, imp, capture_policy=policy
+        )
     write_waveform_csv(output_csv, waveform)
     return SpectreRunResult(
         netlist_path=run_scs_path.resolve(),

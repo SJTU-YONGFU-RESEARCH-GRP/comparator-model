@@ -41,6 +41,7 @@ parameters vip_stop=vref_v+vip_span
 VCLK (clk 0) vsource type=pulse \
     val0=0 val1=1 period=1/fs rise=100p fall=100p width=0.5/fs
 
+// Replaced at run time with N-point PWL matching ngspice/Python linspace ramp.
 VVIP (vip 0) vsource type=pwl \
     wave=[0 vip_start t_stop vip_stop]
 

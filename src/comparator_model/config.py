@@ -29,6 +29,13 @@ class UseCase(str, Enum):
     FLASH = "flash"
 
 
+class CapturePolicy(str, Enum):
+    """When a clocked comparator evaluates the input during replay."""
+
+    STATIC_RAMP = "static_ramp"
+    CLOCK_EDGES = "clock_edges"
+
+
 @dataclass(frozen=True)
 class BenchSweepConfig:
     """Default sweep ranges for static and dynamic benches."""

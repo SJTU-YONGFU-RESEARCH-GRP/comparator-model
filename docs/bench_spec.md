@@ -162,14 +162,16 @@ Abstract ports used in Python and Verilog-A:
 
 ## Parity tolerances
 
-`compare_engine_metrics`` in ``src/comparator_model/compare.py`` compares these keys in ``comparator_metrics.json``:
+``compare_engine_metrics`` in ``src/comparator_model/compare.py`` compares metrics vs the **Python reference** using dac-model-style rules (default **2%** relative tolerance). When the reference magnitude is below a near-zero threshold, an absolute tolerance applies instead.
 
 | Metric key | Relative tol | Absolute tol | Notes |
 | --- | --- | --- | --- |
-| `trip.offset_error_v` | 5% | 2 mV | Absolute used when \|value\| < 2 mV |
-| `delay.t_pd_measured_s` | 10% | 8 ps | Absolute used when \|value\| < 8 ps |
-| `hysteresis.hysteresis_measured_v` | 5% | 1 mV | Absolute used when \|value\| < 1 mV |
-| `kickback.delta_vip_v` | 5% | 1 µV | Absolute used when \|value\| < 1 µV |
+| `trip.offset_error_v` | 2% | 20 µV | Absolute used when \|value\| < 20 µV |
+| `delay.t_pd_model_s` | 2% | 2 ps | Macromodel formula; absolute when \|value\| < 2 ps |
+| `hysteresis.hysteresis_measured_v` | 2% | 20 µV | Absolute used when \|value\| < 20 µV |
+| `kickback.delta_vip_v` | 2% | 200 nV | Absolute used when \|value\| < 200 nV |
+
+Trip benches on ngspice/Spectre replay decisions with ``CapturePolicy.STATIC_RAMP`` (one sample per ramp point), matching the Python ``simulate_trip_sweep`` grid. Delay parity uses ``t_pd_model_s`` from ``propagation_delay_s()``, not grid-measured ``t_pd_measured_s``.
 
 When fewer than two engines produced a metric, that row is skipped. Hysteresis and kickback parity is trivial when default impairments are zero (all engines report 0).
 
