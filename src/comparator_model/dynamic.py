@@ -120,6 +120,7 @@ def _simulate_delay_waveform(
         v_out[idx] = state.prev_v_out
 
     t_pd_measured = t_cross - time_s[sample_edge] if not np.isnan(t_cross) else t_pd_model
+    t_pd_nominal = propagation_delay_s(overdrive_v, imp)
 
     return DelayWaveform(
         time_s=time_s,
@@ -127,7 +128,7 @@ def _simulate_delay_waveform(
         v_out_v=v_out,
         clk=clk,
         t_pd_measured_s=float(t_pd_measured),
-        t_pd_model_s=float(t_pd_model),
+        t_pd_model_s=float(t_pd_nominal),
     )
 
 

@@ -1,6 +1,6 @@
 # comparator-model — bench summary
 
-- **Generated:** 2026-06-06 23:00:48 UTC
+- **Generated:** 2026-06-07 03:07:22 UTC
 - **Engine:** ngspice
 
 ## Metrics
@@ -29,7 +29,7 @@
 | `kickback.port_style` | single_ended |
 | `kickback.prev_decision` | 1 |
 | `kickback.use_case` | generic |
-| `kickback.v_diff_before_v` | -1e-06 |
+| `kickback.v_diff_before_v` | 1e-06 |
 | `trip.engine` | ngspice |
 | `trip.offset_error_lsb` | 0 |
 | `trip.offset_error_v` | 0 |

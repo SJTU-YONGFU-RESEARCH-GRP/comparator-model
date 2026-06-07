@@ -139,7 +139,10 @@ def kickback_from_waveform(
     )
 
     model_delta_vip, model_delta_vin = kickback_deltas(decision, prev_decision, imp)
-    if model_delta_vip != 0.0 or model_delta_vin != 0.0:
+    if imp.kickback_coulombs == 0.0:
+        delta_vip = 0.0
+        delta_vin = 0.0
+    elif model_delta_vip != 0.0 or model_delta_vin != 0.0:
         delta_vip = model_delta_vip
         delta_vin = model_delta_vin
     else:

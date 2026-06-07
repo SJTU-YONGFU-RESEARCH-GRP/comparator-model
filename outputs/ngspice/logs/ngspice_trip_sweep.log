@@ -1,12 +1,8 @@
 # ngspice simulation log: trip_sweep.cir
-Generated: 2026-06-06 23:00:43 UTC
+Generated: 2026-06-07 03:07:16 UTC
 Engine: ngspice behavioral netlist (reference: configurable_comparator.va)
 Netlist: /home/yongfu/proj/circuit-model/comparator-model/outputs/ngspice/ngspice/trip_sweep.cir
 Command: /usr/local/bin/ngspice -b /home/yongfu/proj/circuit-model/comparator-model/outputs/ngspice/ngspice/trip_sweep.cir
-warning, can't find model 'r_out_ohm' from line
-    rout v_out_logic v_out_mid r_out_ohm
-warning, can't find model 'c_load_f' from line
-    cload v_out_mid 0 c_load_f
 
 Note: No compatibility mode selected!
 
@@ -25,19 +21,12 @@ Node                                   Voltage
 vip                                        0.3
 vin                                        0.5
 v_diff                                    -0.2
-v_diff_eff                                -0.2
-v_out_logic                                  0
-v_out_mid                                    0
-v_out                                        0
 clk                                          0
-bv_out#branch                                0
-bv_out_logic#branch                          0
-bv_diff_eff#branch                           0
 bv_diff#branch                               0
 vclk#branch                                  0
 vvin#branch                                  0
 vvip#branch                                  0
 
- Reference value :  2.96500e-04
+ Reference value :  3.35500e-04
 No. of Data Rows : 18781
 Note: Simulation executed from .control section 

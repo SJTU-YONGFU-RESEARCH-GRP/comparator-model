@@ -120,6 +120,19 @@ def _continuous_cfg(cfg: ComparatorConfig) -> ComparatorConfig:
     return replace(cfg, mode=ComparatorMode.CONTINUOUS)
 
 
+def _comparator_diff_only_block() -> str:
+    """Export ``v_diff`` only; decisions finish in Python (hysteresis sweep)."""
+    return """
+* Comparator input front-end (v_diff export for Python replay)
+Bv_diff v_diff 0 V={
++  (PORT_STYLE==0)
++    ? (V(vip)-V(vin)-OFFSET_V-THRESHOLD_OFFSET_V)
++    : (V(vip)-VREF_V-OFFSET_V-THRESHOLD_OFFSET_V)
++ }
+Vclk clk 0 PULSE(0 1 0 100p 100p {0.5/FS} {1/FS})
+""".strip()
+
+
 def _comparator_behavioral_block() -> str:
     return """
 * Behavioral comparator front-end (matches veriloga/configurable_comparator.va)
@@ -137,10 +150,17 @@ Bv_out_logic v_out_logic 0 V={
 Rout v_out_logic v_out_mid R_OUT_OHM
 Cload v_out_mid 0 C_LOAD_F
 Bv_out v_out 0 V={ (V(v_out_mid)>0.5*(VOH_V+VOL_V)) ? VOH_V : VOL_V }
-Cinp vip 0 CIN_P
-Cinn vin 0 CIN_N
+Vclk clk 0 PULSE(0 1 0 100p 100p {0.5/FS} {1/FS})
+""".strip()
+
+
+def _comparator_kickback_attachments() -> str:
+    """Extra elements for kickback benches (soft input nodes required)."""
+    return """
+Cinp vip 0 {{CIN_P}}
+Cinn vin 0 {{CIN_N}}
 Bkick_p vip 0 I={
-+  (KICKBACK_Q!=0 && CIN_P>0)
++  (abs(KICKBACK_Q)>0 && CIN_P>0)
 +    ? (-KICKBACK_Q/CIN_P) * (
 +        (V(v_out_logic)>0.5 && V(v_out_logic,1)<=0.5) ? 1 :
 +        (V(v_out_logic)<=0.5 && V(v_out_logic,1)>0.5) ? -1 : 0
@@ -148,14 +168,13 @@ Bkick_p vip 0 I={
 +    : 0
 + }
 Bkick_n vin 0 I={
-+  (KICKBACK_Q!=0 && CIN_N>0)
++  (abs(KICKBACK_Q)>0 && CIN_N>0)
 +    ? (KICKBACK_Q/CIN_N) * (
 +        (V(v_out_logic)>0.5 && V(v_out_logic,1)<=0.5) ? 1 :
 +        (V(v_out_logic)<=0.5 && V(v_out_logic,1)>0.5) ? -1 : 0
 +      ) / max(DT, 1e-15)
 +    : 0
 + }
-Vclk clk 0 PULSE(0 1 0 100p 100p {0.5/FS} {1/FS})
 """.strip()
 
 
@@ -176,7 +195,7 @@ def _needs_python_finalize(
     netlist_stem: str | None = None,
 ) -> bool:
     """Return True when decision must finish in Python for seed / clock parity."""
-    if netlist_stem in {"hysteresis_sweep", "kickback_step"}:
+    if netlist_stem == "kickback_step":
         return False
     return (
         cfg.mode != ComparatorMode.CONTINUOUS
@@ -290,6 +309,11 @@ def render_trip_sweep_netlist(
     vip_source = _render_pwl_source("Vvip", "vip", time, vip)
     vin_source = _render_pwl_source("Vvin", "vin", time, vin)
     stop_before_finalize = _needs_python_finalize(cfg, imp, netlist_stem="trip_sweep")
+    comparator_block = (
+        _comparator_diff_only_block()
+        if stop_before_finalize
+        else _comparator_behavioral_block()
+    )
     wrdata_signals = (
         "v(vip) v(vin) v(clk) v(v_diff)"
         if stop_before_finalize
@@ -308,7 +332,7 @@ def render_trip_sweep_netlist(
 .options delmax={dt:.12e} maxstep={dt:.12e}
 {vip_source}
 {vin_source}
-{_comparator_behavioral_block()}
+{comparator_block}
 
 .control
 tran {dt:.12e} {t_stop:.12e}
@@ -340,6 +364,11 @@ def render_delay_step_netlist(
     vip_source = _render_pwl_source("Vvip", "vip", time, vip)
     vin_source = _render_pwl_source("Vvin", "vin", time, vin)
     stop_before_finalize = _needs_python_finalize(cfg, imp, netlist_stem="delay_step")
+    comparator_block = (
+        _comparator_diff_only_block()
+        if stop_before_finalize
+        else _comparator_behavioral_block()
+    )
     wrdata_signals = (
         "v(vip) v(vin) v(clk) v(v_diff)"
         if stop_before_finalize
@@ -358,7 +387,7 @@ def render_delay_step_netlist(
 .options delmax={dt:.12e} maxstep={dt:.12e}
 {vip_source}
 {vin_source}
-{_comparator_behavioral_block()}
+{comparator_block}
 
 .control
 tran {dt:.12e} {t_stop:.12e}
@@ -403,12 +432,12 @@ def render_hysteresis_sweep_netlist(
 .options delmax={dt:.12e} maxstep={dt:.12e}
 {vip_source}
 {vin_source}
-{_comparator_behavioral_block()}
+{_comparator_diff_only_block()}
 
 .control
 tran {dt:.12e} {t_stop:.12e}
 set wr_singlescale
-wrdata $wrdata v(vip) v(vin) v(clk) v(v_out)
+wrdata $wrdata v(vip) v(vin) v(clk) v(v_diff)
 .endc
 .end
 """.strip()
@@ -439,29 +468,27 @@ def render_kickback_step_netlist(
     time = np.array([0.0, t_step, t_stop], dtype=np.float64)
     vip_stim = np.array([vip_hi, vip_lo, vip_lo], dtype=np.float64)
     vin = np.full_like(time, kb_cfg.vref_v)
-    vip_source = _render_pwl_source("Vvip_stim", "vip_stim", time, vip_stim)
+    vip_source = _render_pwl_source("Vvip", "vip", time, vip_stim)
     vin_source = _render_pwl_source("Vvin", "vin", time, vin)
 
     return f"""
-* Kickback toggle bench (ngspice behavioral, continuous mode)
+* Kickback toggle bench (ngspice diff export + Python replay)
 {_comparator_param_block(kb_cfg, imp)}
 .param VIP_HI={_format_value(vip_hi)}
 .param VIP_LO={_format_value(vip_lo)}
 .param T_STEP={t_step}
 .param DT={dt}
 .param TSTOP={t_stop}
-.param RIN_KB=1e6
 
 .options delmax={dt / 20.0:.12e} maxstep={dt / 20.0:.12e}
 {vip_source}
-Rin_kb vip_stim vip RIN_KB
 {vin_source}
-{_comparator_behavioral_block()}
+{_comparator_diff_only_block()}
 
 .control
 tran {dt / 20.0:.12e} {t_stop:.12e}
 set wr_singlescale
-wrdata $wrdata v(vip) v(vin) v(clk) v(v_out)
+wrdata $wrdata v(vip) v(vin) v(clk) v(v_diff)
 .endc
 .end
 """.strip()
@@ -513,18 +540,24 @@ def run_ngspice_netlist(
         )
 
     stem = netlist_path.stem
-    analog_signal = (
-        "v_diff" if _needs_python_finalize(cfg, imp, netlist_stem=stem) else "v_out"
+    finalize = (
+        _needs_python_finalize(cfg, imp, netlist_stem=stem)
+        or stem in {"hysteresis_sweep", "kickback_step"}
     )
+    analog_signal = "v_diff" if finalize else "v_out"
     waveform = read_waveform_wrdata(wrdata_path, analog_signal=analog_signal)
-    if _needs_python_finalize(cfg, imp, netlist_stem=stem):
-        policy = (
-            CapturePolicy.STATIC_RAMP
-            if stem == "trip_sweep"
-            else CapturePolicy.CLOCK_EDGES
-        )
+    if finalize:
+        if stem in {"hysteresis_sweep", "kickback_step"}:
+            policy = CapturePolicy.STATIC_RAMP
+            finalize_cfg = _continuous_cfg(cfg)
+        elif stem == "trip_sweep":
+            policy = CapturePolicy.STATIC_RAMP
+            finalize_cfg = cfg
+        else:
+            policy = CapturePolicy.CLOCK_EDGES
+            finalize_cfg = cfg
         waveform = _finalize_comparator_waveform(
-            waveform, cfg, imp, capture_policy=policy
+            waveform, finalize_cfg, imp, capture_policy=policy
         )
     elif "v_out" not in waveform:
         waveform["v_out"] = waveform.pop(analog_signal, np.zeros_like(waveform["time"]))

@@ -5,7 +5,7 @@ simulator lang=spectre
 
 include "./testbench/spectre/comparator_include.scs"
 
-parameters mode=0
+parameters mode=1
 parameters port_style=1
 parameters offset_v=0.0
 parameters hysteresis_v=0.0

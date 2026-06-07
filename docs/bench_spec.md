@@ -6,7 +6,7 @@ Self-contained bench definitions for **comparator-model**. Metric names and defa
 
 Each engine (**python**, **ngspice**, **spectre**) must run its **own** implementation of the macromodel in [MODEL.md](../MODEL.md). No engine is “golden”; reported metrics must come from that engine’s simulation and extractor. `compare_engines.py` reports cross-engine spread (with parity **n/a** for python-only benches) and optional `--check-parity` exit status.
 
-Hysteresis and kickback benches use the Python macromodel on all engines today; trip and delay invoke SPICE when `--simulator ngspice` or `--spectre`. ngspice uses hybrid post-processing for clocked/noisy paths (see [testbench/ngspice/README.md](../testbench/ngspice/README.md)).
+Hysteresis and kickback use native Verilog-A (Spectre) or matching ngspice behavioral netlists in **continuous mode**. Trip and delay invoke SPICE with hybrid Python post-processing for clocked/noisy paths (see [testbench/ngspice/README.md](../testbench/ngspice/README.md)).
 
 ## Default sweep configuration
 
@@ -27,9 +27,9 @@ Spectre and ngspice netlists receive sweep parameters from ``ComparatorConfig`` 
 | Bench | Script | python | ngspice | spectre |
 | --- | --- | --- | --- | --- |
 | Trip / offset | `run_trip.py` | Full | ``trip_sweep.cir`` + hybrid clocked post-process | Verilog-A ``trip_sweep.scs`` |
-| Hysteresis | `run_hysteresis.py` | Full | Python macromodel (warning) | Python macromodel (warning) |
+| Hysteresis | `run_hysteresis.py` | Full | ``hysteresis_sweep.cir`` (continuous) | Verilog-A ``hysteresis_sweep.scs`` |
 | Delay | `run_delay.py` | Full | ``delay_step.cir`` + hybrid post-process | Verilog-A ``delay_step.scs`` |
-| Kickback | `run_kickback.py` | Full | Python macromodel (warning) | Python macromodel (warning) |
+| Kickback | `run_kickback.py` | Full | ``kickback_step.cir`` (soft input + charge) | Verilog-A ``kickback_step.scs`` |
 
 Batch runner ``scripts/run_all_simulations.sh`` invokes all four benches for each available engine (when binaries exist) and writes ``COMPARE_REPORT.md``.
 
@@ -59,7 +59,7 @@ Batch runner ``scripts/run_all_simulations.sh`` invokes all four benches for eac
 
 **Artifacts:** ``hysteresis_sweep.svg``, ``hysteresis_metrics.json``; merged into ``comparator_metrics.json`` → ``hysteresis``.
 
-**Engine:** Python macromodel on all engines (no SPICE netlist).
+**Netlists:** ``testbench/ngspice/hysteresis_sweep.cir``, ``testbench/spectre/hysteresis_sweep.scs``. ngspice exports ``v_diff`` and replays hysteresis in Python (VA-equivalent); Spectre uses hybrid ``STATIC_RAMP`` finalize on the same PWL stimulus.
 
 ### Delay (`run_delay.py`)
 
@@ -88,7 +88,7 @@ Disabled when ``--ideal`` or ``kickback_coulombs`` is zero.
 
 **Artifacts:** ``kickback_metrics.json``; merged into ``comparator_metrics.json`` → ``kickback``.
 
-**Engine:** Python macromodel on all engines (no SPICE netlist).
+**Netlists:** ``testbench/ngspice/kickback_step.cir``, ``testbench/spectre/kickback_step.scs``. Spectre injects kickback charge natively in Verilog-A (``I(vip) <+ ddt(q_kb_p)``) through a 1 MΩ series resistor. ngspice replays the toggle in Python and reports ``kickback_deltas`` from the macromodel formula.
 
 ## Unified outputs
 

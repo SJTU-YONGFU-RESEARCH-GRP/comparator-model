@@ -76,7 +76,7 @@ def _render_hysteresis_vip_pwl_source(
     cfg: ComparatorConfig,
     sweep: BenchSweepConfig,
 ) -> str:
-    """Render up-then-down vip PWL for hysteresis characterization."""
+    """Render up-then-down vip PWL matching ngspice/Python hysteresis sweep."""
     vref = cfg.effective_vref_v()
     num_points = sweep.vip_points
     dt = 1.0 / cfg.fs_hz
@@ -231,7 +231,7 @@ def render_spectre_netlist(
 ) -> str:
     """Render a Spectre testbench with comparator settings."""
     sweep = bench or BenchSweepConfig()
-    native_bench = template_path.stem in {"hysteresis_sweep", "kickback_step"}
+    native_bench = template_path.stem == "kickback_step"
     render_cfg = _continuous_cfg(cfg) if native_bench else cfg
     vref = render_cfg.effective_vref_v()
     overrides: dict[str, str] = {
@@ -407,16 +407,19 @@ def run_spectre_testbench(
     if "time" not in waveform and "TIME" in waveform:
         waveform["time"] = waveform.pop("TIME")
     waveform = _normalize_waveform_keys(waveform)
-    if scs_path.stem in {"trip_sweep", "delay_step"}:
-        policy = (
-            CapturePolicy.STATIC_RAMP
-            if scs_path.stem == "trip_sweep"
-            else CapturePolicy.CLOCK_EDGES
-        )
+    if scs_path.stem in {"trip_sweep", "delay_step", "hysteresis_sweep"}:
+        if scs_path.stem in {"trip_sweep", "hysteresis_sweep"}:
+            policy = CapturePolicy.STATIC_RAMP
+            finalize_cfg = (
+                _continuous_cfg(cfg) if scs_path.stem == "hysteresis_sweep" else cfg
+            )
+        else:
+            policy = CapturePolicy.CLOCK_EDGES
+            finalize_cfg = cfg
         waveform = _finalize_comparator_waveform(
-            waveform, cfg, imp, capture_policy=policy
+            waveform, finalize_cfg, imp, capture_policy=policy
         )
-    elif scs_path.stem in {"hysteresis_sweep", "kickback_step"}:
+    elif scs_path.stem == "kickback_step":
         resample_cfg = _continuous_cfg(cfg)
         if resample_cfg.fs_hz > 0.0 and len(waveform.get("time", [])) > 1:
             dt_nom = 1.0 / resample_cfg.fs_hz

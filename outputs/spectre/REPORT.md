@@ -1,6 +1,6 @@
 # comparator-model — bench summary
 
-- **Generated:** 2026-06-06 23:01:00 UTC
+- **Generated:** 2026-06-07 03:07:49 UTC
 - **Engine:** spectre
 
 ## Metrics
