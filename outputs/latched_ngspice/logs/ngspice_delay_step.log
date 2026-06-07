@@ -1,0 +1,32 @@
+# ngspice simulation log: delay_step.cir
+Generated: 2026-06-07 16:15:13 UTC
+Engine: ngspice behavioral netlist (reference: configurable_comparator.va)
+Netlist: /home/yongfu/proj/circuit-calibration/comparator-calibration/model/comparator-model/outputs/latched_ngspice/ngspice/delay_step.cir
+Command: /usr/local/bin/ngspice -b /home/yongfu/proj/circuit-calibration/comparator-calibration/model/comparator-model/outputs/latched_ngspice/ngspice/delay_step.cir
+
+Note: No compatibility mode selected!
+
+
+Circuit: * propagation-delay step bench for configurable comparator (ngspice behavioral)
+
+Doing analysis at TEMP = 27.000000 and TNOM = 27.000000
+
+Using SPARSE 1.3 as Direct Linear Solver
+
+Initial Transient Solution
+--------------------------
+
+Node                                   Voltage
+----                                   -------
+vip                                        0.5
+vin                                        0.5
+v_diff                                       0
+clk                                          0
+bv_diff#branch                               0
+vclk#branch                                  0
+vvin#branch                                  0
+vvip#branch                                  0
+
+
+No. of Data Rows : 650
+Note: Simulation executed from .control section 

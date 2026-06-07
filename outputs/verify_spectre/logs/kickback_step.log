@@ -1,0 +1,199 @@
+
+Spectre (R) Circuit Simulator
+Version 24.1.0.167.isr2 64bit -- 28 Nov 2024
+Copyright (C) 1989-2024 Cadence Design Systems, Inc. All rights reserved worldwide. Cadence and Spectre are registered trademarks of Cadence Design Systems, Inc. All others are the property of their respective holders.
+
+Includes RSA BSAFE(R) Cryptographic or Security Protocol Software from RSA Security, Inc.
+
+User: yongfu   Host: river   HostID: 7F0100   PID: 4188702
+Memory  available: 299.0174 GB  physical: 405.0724 GB
+Linux   : Red Hat Enterprise Linux release 9.7 (Plow)
+CPU Type: Intel(R) Xeon(R) CPU E5-2678 v3 @ 2.50GHz
+        Socket: Processors [Frequency] (Hyperthreaded Processor)
+        0:       0 [2901.0] ( 24 ),  1 [2899.7] ( 25 ),  2 [2898.1] ( 26 )
+                 3 [2899.7] ( 27 ),  4 [2897.6] ( 28 ),  5 [2899.5] ( 29 )
+                 6 [3300.0] ( 30 ),  7 [2899.8] ( 31 ),  8 [3300.0] ( 32 )
+                 9 [2900.4] ( 33 ), 10 [2899.7] ( 34 ), 11 [2900.0] ( 35 )
+        1:      12 [2900.3] ( 36 ), 13 [3300.0] ( 37 ), 14 [2901.5] ( 38 )
+                15 [2899.7] ( 39 ), 16 [3300.0] ( 40 ), 17 [3300.0] ( 41 )
+                18 [2899.8] ( 42 ), 19 [2899.9] ( 43 ), 20 [3300.0] ( 44 )
+                21 [2899.8] ( 45 ), 22 [3300.0] ( 46 ), 23 [3300.0] ( 47 )
+        
+System load averages (1min, 5min, 15min) : 29.0 %, 29.8 %, 31.4 %
+Hyperthreading is enabled
+
+
+Simulating `/home/yongfu/proj/circuit-calibration/comparator-calibration/model/comparator-model/outputs/verify_spectre/logs/netlists/kickback_step.scs' on river at 12:14:29 AM, Mon Jun 8, 2026 (process id: 4188702).
+Current working directory: /home/yongfu/proj/circuit-calibration/comparator-calibration/model/comparator-model/outputs/verify_spectre/logs
+Command line:
+    /eda/cadence/SPECTRE241/tools/bin/spectre -64  \
+        /home/yongfu/proj/circuit-calibration/comparator-calibration/model/comparator-model/outputs/verify_spectre/logs/netlists/kickback_step.scs  \
+        -format nutascii -raw  \
+        /home/yongfu/proj/circuit-calibration/comparator-calibration/model/comparator-model/outputs/verify_spectre/logs/kickback_step.nutascii
+
+Licensing Information:
+[00:14:29.080257] Configured Lic search path (24.01-s002): /eda/cadence/license.dat
+
+Licensing Information:
+[00:14:29.474987] Periodic Lic check successful
+
+Loading /eda/cadence/SPECTRE241/tools.lnx86/cmi/lib/64bit/5.0/libinfineon_sh.so ...
+Loading /eda/cadence/SPECTRE241/tools.lnx86/cmi/lib/64bit/5.0/libphilips_I_sh.so ...
+Loading /eda/cadence/SPECTRE241/tools.lnx86/cmi/lib/64bit/5.0/libphilips_sh.so ...
+Loading /eda/cadence/SPECTRE241/tools.lnx86/cmi/lib/64bit/5.0/libsparam_sh.so ...
+Loading /eda/cadence/SPECTRE241/tools.lnx86/cmi/lib/64bit/5.0/libstmodels_sh.so ...
+Reading file:  /home/yongfu/proj/circuit-calibration/comparator-calibration/model/comparator-model/outputs/verify_spectre/logs/netlists/kickback_step.scs
+Reading file:  /eda/cadence/SPECTRE241/tools.lnx86/spectre/etc/configs/spectre.cfg
+Reading file:  /home/yongfu/proj/circuit-calibration/comparator-calibration/model/comparator-model/outputs/verify_spectre/logs/netlists/configurable_comparator.va
+Reading file:  /eda/cadence/SPECTRE241/tools.lnx86/spectre/etc/ahdl/constants.vams
+Reading file:  /eda/cadence/SPECTRE241/tools.lnx86/spectre/etc/ahdl/disciplines.vams
+
+Notice from spectre during AHDL read-in.
+    "/home/yongfu/proj/circuit-calibration/comparator-calibration/model/comparator-model/outputs/verify_spectre/logs/netlists/configurable_comparator.va", line 18:  Module configurable_comparator is a compact model. As a result, it has been optimized automatically for better performance. For more information on compact models, refer to the Cadence Verilog-A Language Reference manual.
+
+Time for NDB Parsing: CPU = 242.031 ms, elapsed = 418.27 ms.
+Time accumulated: CPU = 340.183 ms, elapsed = 418.272 ms.
+Peak resident memory used = 172 Mbytes.
+
+Created directory ./kickback_step.ahdlSimDB/ (775)
+Created directory ./kickback_step.ahdlSimDB//98f24c0afb8d33e97fa537435c3fae2e.configurable_comparator_c0_1_c1_0.ahdlcmi/ (775)
+Created directory ./kickback_step.ahdlSimDB//98f24c0afb8d33e97fa537435c3fae2e.configurable_comparator_c0_1_c1_0.ahdlcmi/Linux-64/ (775)
+
+Warning from spectre during AHDL read-in.
+    WARNING (VACOMP-2409): "/home/yongfu/proj/circuit-calibration/comparator-calibration/model/comparator-model/outputs/verify_spectre/logs/netlists/configurable_comparator.va", line 57: A variable `d_prev' in compact module `configurable_comparator' has not been assigned a value, and therefore, it has been processed as a hidden state variable. This may slow down the simulation. Assign a value to the variable before using it, or set the 'CDS_AHDL_IGNORE_HIDDEN_STATE' environment variable to YES to process all hidden state variables as non-hidden state variables for all Verilog-A modules. Alternatively, specify the (* ignore_hidden_state="all" *) attribute to process the hidden state variables as non-hidden state variables in the module.
+    WARNING (VACOMP-2409): "/home/yongfu/proj/circuit-calibration/comparator-calibration/model/comparator-model/outputs/verify_spectre/logs/netlists/configurable_comparator.va", line 58: A variable `decision' in compact module `configurable_comparator' has not been assigned a value, and therefore, it has been processed as a hidden state variable. This may slow down the simulation. Assign a value to the variable before using it, or set the 'CDS_AHDL_IGNORE_HIDDEN_STATE' environment variable to YES to process all hidden state variables as non-hidden state variables for all Verilog-A modules. Alternatively, specify the (* ignore_hidden_state="all" *) attribute to process the hidden state variables as non-hidden state variables in the module.
+    WARNING (VACOMP-2409): "/home/yongfu/proj/circuit-calibration/comparator-calibration/model/comparator-model/outputs/verify_spectre/logs/netlists/configurable_comparator.va", line 59: A variable `edge_count' in compact module `configurable_comparator' has not been assigned a value, and therefore, it has been processed as a hidden state variable. This may slow down the simulation. Assign a value to the variable before using it, or set the 'CDS_AHDL_IGNORE_HIDDEN_STATE' environment variable to YES to process all hidden state variables as non-hidden state variables for all Verilog-A modules. Alternatively, specify the (* ignore_hidden_state="all" *) attribute to process the hidden state variables as non-hidden state variables in the module.
+    WARNING (VACOMP-2409): "/home/yongfu/proj/circuit-calibration/comparator-calibration/model/comparator-model/outputs/verify_spectre/logs/netlists/configurable_comparator.va", line 60: A variable `rand_seed' in compact module `configurable_comparator' has not been assigned a value, and therefore, it has been processed as a hidden state variable. This may slow down the simulation. Assign a value to the variable before using it, or set the 'CDS_AHDL_IGNORE_HIDDEN_STATE' environment variable to YES to process all hidden state variables as non-hidden state variables for all Verilog-A modules. Alternatively, specify the (* ignore_hidden_state="all" *) attribute to process the hidden state variables as non-hidden state variables in the module.
+    WARNING (VACOMP-2409): "/home/yongfu/proj/circuit-calibration/comparator-calibration/model/comparator-model/outputs/verify_spectre/logs/netlists/configurable_comparator.va", line 72: A variable `q_kb_p' in compact module `configurable_comparator' has not been assigned a value, and therefore, it has been processed as a hidden state variable. This may slow down the simulation. Assign a value to the variable before using it, or set the 'CDS_AHDL_IGNORE_HIDDEN_STATE' environment variable to YES to process all hidden state variables as non-hidden state variables for all Verilog-A modules. Alternatively, specify the (* ignore_hidden_state="all" *) attribute to process the hidden state variables as non-hidden state variables in the module.
+        Further occurrences of this warning will be suppressed.
+
+Compiling ahdlcmi module library for configurable_comparator_c0_1_c1_0.
+Finished compilation in 2.35 s (elapsed) for configurable_comparator_c0_1_c1_0.
+Installed compiled interface for configurable_comparator_c0_1_c1_0.
+Time for Elaboration: CPU = 2.51784 s, elapsed = 2.45154 s.
+Time accumulated: CPU = 2.85818 s, elapsed = 2.86996 s.
+Peak resident memory used = 190 Mbytes.
+
+
+Time for EDB Visiting: CPU = 2.093 ms, elapsed = 1.10102 ms.
+Time accumulated: CPU = 2.86147 s, elapsed = 2.87128 s.
+Peak resident memory used = 191 Mbytes.
+
+
+Notice from spectre during topology check.
+    Only one connection to node `v_out'.
+
+
+Netlist title:
+        // Kickback toggle bench for configurable_comparator (Cadence Spectre).
+
+
+Global user options:
+
+Scoped user options:
+
+Circuit inventory:
+              nodes 5
+           resistor 1     
+            vsource 3     
+configurable_comparator 1     
+
+Analysis and control statement inventory:
+               tran 1     
+
+Output statements:
+             .probe 0     
+           .measure 0     
+               save 1     
+
+
+Notice from spectre.
+    1 warning suppressed.
+
+Time for parsing: CPU = 3.901 ms, elapsed = 1.91903 ms.
+Time accumulated: CPU = 2.86546 s, elapsed = 2.87328 s.
+Peak resident memory used = 195 Mbytes.
+
+~~~~~~~~~~~~~~~~~~~~~~
+Pre-Simulation Summary
+~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~
+
+***********************************************
+Transient Analysis `tran': time = (0 s -> 4 us)
+***********************************************
+DC simulation time: CPU = 366 us, elapsed = 366.926 us.
+Important parameter values:
+    start = 0 s
+    outputstart = 0 s
+    stop = 4 us
+    step = 4 ns
+    maxstep = 50 ns
+    ic = all
+    useprevic = no
+    skipdc = no
+    reltol = 1e-03
+    abstol(V) = 1 uV
+    abstol(I) = 1 pA
+    temp = 27 C
+    tnom = 27 C
+    tempeffects = all
+    errpreset = moderate
+    method = traponly
+    lteratio = 3.5
+    relref = sigglobal
+    cmin = 0 F
+    gmin = 1 pS
+
+
+Output and IC/nodeset summary:
+                 save   4       (voltage)
+
+......9......8......7......6......5......4......3......2......1......0
+Number of accepted tran steps =             144
+
+Maximum value achieved for any signal of each quantity: 
+V: V(clk) = 1 V
+I: I(VCLK:p) = 0 A
+If your circuit contains signals of the same quantity that are vastly different in size (such as high voltage circuitry combined with low voltage control circuitry), you should consider specifying global option `bin_relref=yes'.
+
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Post-Transient Simulation Summary
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+   -   To further speed up simulation, consider
+          add ++aps on command line
+   -   Non-default settings that could significantly slow down simulation
+          maxstep = 50 ns, default 80 ns
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+
+During simulation, the CPU load for active processors is :
+         0 (2.5 %)       1 (100.0 %)     2 (4.2 %)       3 (1.4 %)
+         4 (4.9 %)       7 (100.0 %)     9 (1.0 %)      12 (13.7 %)
+        14 (6.0 %)      15 (100.0 %)    18 (8.7 %)      19 (14.1 %)
+        21 (100.0 %)    22 (4.9 %)      23 (3.8 %)      24 (100.0 %)
+        26 (1.4 %)      27 (100.0 %)    28 (3.5 %)      30 (2.1 %)
+        32 (100.0 %)    33 (89.5 %)     34 (2.1 %)      35 (100.0 %)
+        36 (6.3 %)      37 (100.0 %)    38 (6.0 %)      40 (100.0 %)
+        41 (100.0 %)    42 (3.5 %)      43 (43.9 %)     44 (100.0 %)
+        46 (15.1 %)     47 (9.1 %)      
+        Total: 1451.2%
+Initial condition solution time: CPU = 416 us, elapsed = 417.948 us.
+Intrinsic tran analysis time:    CPU = 17.236 ms, elapsed = 8.30817 ms.
+Total time required for tran analysis `tran': CPU = 19.102 ms, elapsed = 9.27305 ms, util. = 206%.
+Time accumulated: CPU = 2.90987 s, elapsed = 2.89593 s.
+Peak resident memory used = 195 Mbytes.
+
+Licensing Information:
+Lic Summary:
+[00:14:32.038587] Cdslmd servers:/eda/cadence/license.dat
+[00:14:32.038615] Feature usage summary:
+[00:14:32.038615] Virtuoso_Spectre
+
+
+Aggregate audit (12:14:32 AM, Mon Jun 8, 2026):
+Time used: CPU = 2.91 s, elapsed = 2.91 s, util. = 100%.
+Time spent in licensing: elapsed = 258 ms, percentage of total = 8.86%.
+Peak memory used = 195 Mbytes.
+Simulation started at: 12:14:29 AM, Mon Jun 8, 2026, ended at: 12:14:32 AM, Mon Jun 8, 2026, with elapsed time (wall clock): 2.91 s.
+spectre completes with 0 errors, 5 warnings, and 4 notices.

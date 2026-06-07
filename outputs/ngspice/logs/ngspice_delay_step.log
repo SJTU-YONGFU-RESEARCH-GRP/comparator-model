@@ -1,8 +1,8 @@
 # ngspice simulation log: delay_step.cir
-Generated: 2026-06-07 03:07:19 UTC
+Generated: 2026-06-07 17:25:14 UTC
 Engine: ngspice behavioral netlist (reference: configurable_comparator.va)
-Netlist: /home/yongfu/proj/circuit-model/comparator-model/outputs/ngspice/ngspice/delay_step.cir
-Command: /usr/local/bin/ngspice -b /home/yongfu/proj/circuit-model/comparator-model/outputs/ngspice/ngspice/delay_step.cir
+Netlist: /home/yongfu/proj/circuit-calibration/comparator-calibration/model/comparator-model/outputs/ngspice/ngspice/delay_step.cir
+Command: /usr/local/bin/ngspice -b /home/yongfu/proj/circuit-calibration/comparator-calibration/model/comparator-model/outputs/ngspice/ngspice/delay_step.cir
 
 Note: No compatibility mode selected!
 

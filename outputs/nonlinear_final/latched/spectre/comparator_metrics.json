@@ -1,0 +1,11 @@
+{
+  "delay": {
+    "t_pd_measured_s": 2.0024652810437988e-07,
+    "t_pd_model_s": 2.0010000000000002e-07,
+    "overdrive_v": 0.005,
+    "c_load_f": 1e-13,
+    "engine": "spectre",
+    "port_style": "single_ended",
+    "use_case": "generic"
+  }
+}

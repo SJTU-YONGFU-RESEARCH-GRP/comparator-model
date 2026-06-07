@@ -1,0 +1,11 @@
+{
+  "trip": {
+    "v_trip_v": 0.4983967935871743,
+    "v_ref_expected_v": 0.5,
+    "offset_error_v": -0.0016032064128256862,
+    "offset_error_lsb": -1.6416833667335027,
+    "engine": "python",
+    "port_style": "single_ended",
+    "use_case": "generic"
+  }
+}

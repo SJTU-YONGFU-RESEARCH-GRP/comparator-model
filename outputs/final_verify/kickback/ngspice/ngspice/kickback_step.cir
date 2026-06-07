@@ -1,0 +1,91 @@
+* Kickback toggle bench (ngspice behavioral, soft input + charge)
+.param MODE=0
+.param PORT_STYLE=1
+.param OFFSET_V=0
+.param HYSTERESIS_V=0
+.param VREF_V=0.5
+.param VOH_V=1
+.param VOL_V=0
+.param R_OUT_OHM=500
+.param C_LOAD_F=1e-13
+.param T_PD_MIN=5e-11
+.param K_RC=1
+.param K_OD=1e-09
+.param V_OD_MIN=1e-06
+.param KICKBACK_Q=1e-14
+.param CIN_P=1e-13
+.param CIN_N=1e-13
+.param SIGMA_NOISE=0
+.param THRESHOLD_OFFSET_V=0
+.param T_RESOLVE_0=1e-10
+.param K_META=1
+.param V_META=0.001
+.param FS=1000000
+.param DT=1e-06
+.param RIN_KB=1e6
+.param VIP_HI=0.500001
+.param VIP_LO=0.499999
+.param T_STEP=2e-06
+.param DT=1e-06
+.param TSTOP=4e-06
+
+.options cshunt=1e-12 delmax=5.000000000000e-08 maxstep=5.000000000000e-08
+.ic V(vip)={VIP_HI} V(v_out_logic)=1 V(v_out)={VOH_V}
+Vvip_stim vip_stim 0 PWL(
++ 0.000000000000e+00 5.000010000000e-01
++ 2.000000000000e-06 5.000010000000e-01
++ 2.000000000000e-06 4.999990000000e-01
++ 4.000000000000e-06 4.999990000000e-01
++ )
+Rin_kb vip_stim vip {RIN_KB}
+Vvin vin 0 PWL(
++ 0.000000000000e+00 5.000000000000e-01
++ 2.000000000000e-06 5.000000000000e-01
++ 2.000000000000e-06 5.000000000000e-01
++ 4.000000000000e-06 5.000000000000e-01
++ )
+* Behavioral comparator front-end (matches veriloga/configurable_comparator.va)
+Bv_diff v_diff 0 V={
++  (PORT_STYLE==0)
++    ? (V(vip)-V(vin)-OFFSET_V-THRESHOLD_OFFSET_V)
++    : (V(vip)-VREF_V-OFFSET_V-THRESHOLD_OFFSET_V)
++ }
+Bv_diff_eff v_diff_eff 0 V={
++  V(v_diff) - ((V(v_out_logic,1)>0.5) ? 1 : -1)*HYSTERESIS_V/2
++ }
+Bv_out_logic v_out_logic 0 V={
++  (MODE==0)
++    ? ((V(v_diff_eff)>0) ? 1 : 0)
++    : (
++        (V(clk)>0.5 && V(clk,1)<=0.5)
++          ? ((V(v_diff_eff)>0) ? 1 : ((V(v_diff_eff)<0) ? 0 : (V(v_out_logic,1)>0.5 ? 1 : 0)))
++          : (V(v_out_logic,1)>0.5 ? 1 : 0)
++      )
++ }
+Bv_out v_out 0 V={ (V(v_out_logic)>0.5) ? VOH_V : VOL_V }
+Vclk clk 0 PULSE(0 1 0 100p 100p 5e-07 1e-06)
+Cinp vip 0 {CIN_P}
+Cinn vin 0 {CIN_N}
+Bkick_p vip 0 I={
++  (abs(KICKBACK_Q)>0 && CIN_P>0)
++    ? (-KICKBACK_Q/CIN_P) * (
++        (V(v_out_logic)>0.5 && V(v_out_logic,1)<=0.5) ? 1 :
++        (V(v_out_logic)<=0.5 && V(v_out_logic,1)>0.5) ? -1 : 0
++      ) / max(DT, 1e-15)
++    : 0
++ }
+Bkick_n vin 0 I={
++  (abs(KICKBACK_Q)>0 && CIN_N>0)
++    ? (KICKBACK_Q/CIN_N) * (
++        (V(v_out_logic)>0.5 && V(v_out_logic,1)<=0.5) ? 1 :
++        (V(v_out_logic)<=0.5 && V(v_out_logic,1)>0.5) ? -1 : 0
++      ) / max(DT, 1e-15)
++    : 0
++ }
+
+.control
+tran 5.000000000000e-08 4.000000000000e-06 UIC
+set wr_singlescale
+wrdata /home/yongfu/proj/circuit-calibration/comparator-calibration/model/comparator-model/outputs/final_verify/kickback/ngspice/logs/ngspice_kickback_step.wrdata v(vip) v(vin) v(clk) v(v_out)
+.endc
+.end

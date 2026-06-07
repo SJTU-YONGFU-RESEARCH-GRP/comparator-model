@@ -59,17 +59,51 @@ def _v_out_threshold(cfg: ComparatorConfig) -> float:
     return 0.5 * (cfg.voh_v + cfg.vol_v)
 
 
-def _detect_trip_vip(vip: NDArray[np.float64], v_out: NDArray[np.float64], cfg: ComparatorConfig) -> float:
-    """Find vip where v_out first crosses the 50 % threshold."""
+def _trip_vip_at_crossing(
+    vip: NDArray[np.float64],
+    v_out: NDArray[np.float64],
+    *,
+    idx: int,
+) -> float:
+    """Interpolate ``vip`` at an output threshold crossing index."""
+    return float(0.5 * (vip[idx] + vip[idx + 1]))
+
+
+def _detect_trip_vip_rising(
+    vip: NDArray[np.float64],
+    v_out: NDArray[np.float64],
+    cfg: ComparatorConfig,
+) -> float:
+    """Find vip where v_out first rises through the 50 % threshold."""
     threshold = _v_out_threshold(cfg)
     rising = np.where((v_out[1:] >= threshold) & (v_out[:-1] < threshold))[0]
     if len(rising) > 0:
-        idx = int(rising[0])
-        return float(0.5 * (vip[idx] + vip[idx + 1]))
+        return _trip_vip_at_crossing(vip, v_out, idx=int(rising[0]))
+    return float(vip[len(vip) // 2])
+
+
+def _detect_trip_vip_falling(
+    vip: NDArray[np.float64],
+    v_out: NDArray[np.float64],
+    cfg: ComparatorConfig,
+) -> float:
+    """Find vip where v_out first falls through the 50 % threshold."""
+    threshold = _v_out_threshold(cfg)
     falling = np.where((v_out[1:] < threshold) & (v_out[:-1] >= threshold))[0]
     if len(falling) > 0:
-        idx = int(falling[0])
-        return float(0.5 * (vip[idx] + vip[idx + 1]))
+        return _trip_vip_at_crossing(vip, v_out, idx=int(falling[0]))
+    return float(vip[len(vip) // 2])
+
+
+def _detect_trip_vip(vip: NDArray[np.float64], v_out: NDArray[np.float64], cfg: ComparatorConfig) -> float:
+    """Find vip where v_out first crosses the 50 % threshold (rising, else falling)."""
+    threshold = _v_out_threshold(cfg)
+    rising = np.where((v_out[1:] >= threshold) & (v_out[:-1] < threshold))[0]
+    if len(rising) > 0:
+        return _trip_vip_at_crossing(vip, v_out, idx=int(rising[0]))
+    falling = np.where((v_out[1:] < threshold) & (v_out[:-1] >= threshold))[0]
+    if len(falling) > 0:
+        return _trip_vip_at_crossing(vip, v_out, idx=int(falling[0]))
     return float(vip[len(vip) // 2])
 
 
@@ -182,8 +216,8 @@ def simulate_hysteresis_sweep(
     v_out_up, state_up = _run_sweep(vip_up, ComparatorState(prev_decision=-1, prev_v_out=cfg.vol_v))
     v_out_dn, _ = _run_sweep(vip_dn, ComparatorState(prev_decision=state_up.prev_decision, prev_v_out=state_up.prev_v_out))
 
-    v_trip_up = _detect_trip_vip(vip_up, v_out_up, cfg)
-    v_trip_dn = _detect_trip_vip(vip_dn, v_out_dn, cfg)
+    v_trip_up = _detect_trip_vip_rising(vip_up, v_out_up, cfg)
+    v_trip_dn = _detect_trip_vip_falling(vip_dn, v_out_dn, cfg)
     width = abs(v_trip_up - v_trip_dn)
 
     return HysteresisWaveform(
@@ -222,8 +256,8 @@ def hysteresis_from_concatenated_waveform(
     v_out_up = v_out[:num_points]
     vip_dn_leg = vip[num_points : 2 * num_points]
     v_out_dn = v_out[num_points : 2 * num_points]
-    v_trip_up = _detect_trip_vip(vip_up, v_out_up, cfg)
-    v_trip_dn = _detect_trip_vip(vip_dn_leg, v_out_dn, cfg)
+    v_trip_up = _detect_trip_vip_rising(vip_up, v_out_up, cfg)
+    v_trip_dn = _detect_trip_vip_falling(vip_dn_leg, v_out_dn, cfg)
     width = abs(v_trip_up - v_trip_dn)
 
     return HysteresisWaveform(

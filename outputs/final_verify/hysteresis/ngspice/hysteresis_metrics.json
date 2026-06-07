@@ -1,0 +1,9 @@
+{
+  "v_trip_up_v": 0.495991984,
+  "v_trip_dn_v": 0.504008016,
+  "hysteresis_measured_v": 0.008016032000000006,
+  "hysteresis_config_v": 0.008,
+  "engine": "ngspice",
+  "port_style": "single_ended",
+  "use_case": "generic"
+}

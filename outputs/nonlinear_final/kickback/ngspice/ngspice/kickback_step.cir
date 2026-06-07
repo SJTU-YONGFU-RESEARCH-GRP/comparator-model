@@ -1,0 +1,55 @@
+* Kickback toggle bench (ngspice diff export + Python replay)
+.param MODE=0
+.param PORT_STYLE=1
+.param OFFSET_V=0
+.param HYSTERESIS_V=0
+.param VREF_V=0.5
+.param VOH_V=1
+.param VOL_V=0
+.param R_OUT_OHM=500
+.param C_LOAD_F=1e-13
+.param T_PD_MIN=5e-11
+.param K_RC=1
+.param K_OD=1e-09
+.param V_OD_MIN=1e-06
+.param KICKBACK_Q=1e-14
+.param CIN_P=1e-13
+.param CIN_N=1e-13
+.param SIGMA_NOISE=0
+.param THRESHOLD_OFFSET_V=0
+.param T_RESOLVE_0=1e-10
+.param K_META=1
+.param V_META=0.001
+.param FS=1000000
+.param DT=1e-06
+.param VIP_HI=0.500001
+.param VIP_LO=0.499999
+.param T_STEP=1e-06
+.param DT=1e-06
+.param TSTOP=4e-06
+
+.options delmax=5.000000000000e-08 maxstep=5.000000000000e-08
+Vvip vip 0 PWL(
++ 0.000000000000e+00 5.000010000000e-01
++ 1.000000000000e-06 4.999990000000e-01
++ 4.000000000000e-06 4.999990000000e-01
++ )
+Vvin vin 0 PWL(
++ 0.000000000000e+00 5.000000000000e-01
++ 1.000000000000e-06 5.000000000000e-01
++ 4.000000000000e-06 5.000000000000e-01
++ )
+* Comparator input front-end (v_diff export for Python replay)
+Bv_diff v_diff 0 V={
++  (PORT_STYLE==0)
++    ? (V(vip)-V(vin)-OFFSET_V-THRESHOLD_OFFSET_V)
++    : (V(vip)-VREF_V-OFFSET_V-THRESHOLD_OFFSET_V)
++ }
+Vclk clk 0 PULSE(0 1 0 100p 100p {0.5/FS} {1/FS})
+
+.control
+tran 5.000000000000e-08 4.000000000000e-06
+set wr_singlescale
+wrdata /home/yongfu/proj/circuit-calibration/comparator-calibration/model/comparator-model/outputs/nonlinear_final/kickback/ngspice/logs/ngspice_kickback_step.wrdata v(vip) v(vin) v(clk) v(v_diff)
+.endc
+.end

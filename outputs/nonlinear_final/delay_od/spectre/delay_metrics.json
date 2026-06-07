@@ -1,0 +1,9 @@
+{
+  "t_pd_measured_s": 5.009999999999995e-08,
+  "t_pd_model_s": 5.0100000000000005e-08,
+  "overdrive_v": 0.02,
+  "c_load_f": 1e-13,
+  "engine": "spectre",
+  "port_style": "single_ended",
+  "use_case": "generic"
+}

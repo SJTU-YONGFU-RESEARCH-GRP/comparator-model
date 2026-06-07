@@ -1,13 +1,13 @@
 # ngspice simulation log: hysteresis_sweep.cir
-Generated: 2026-06-07 03:07:18 UTC
+Generated: 2026-06-07 17:25:11 UTC
 Engine: ngspice behavioral netlist (reference: configurable_comparator.va)
-Netlist: /home/yongfu/proj/circuit-model/comparator-model/outputs/ngspice/ngspice/hysteresis_sweep.cir
-Command: /usr/local/bin/ngspice -b /home/yongfu/proj/circuit-model/comparator-model/outputs/ngspice/ngspice/hysteresis_sweep.cir
+Netlist: /home/yongfu/proj/circuit-calibration/comparator-calibration/model/comparator-model/outputs/ngspice/ngspice/hysteresis_sweep.cir
+Command: /usr/local/bin/ngspice -b /home/yongfu/proj/circuit-calibration/comparator-calibration/model/comparator-model/outputs/ngspice/ngspice/hysteresis_sweep.cir
 
 Note: No compatibility mode selected!
 
 
-Circuit: * hysteresis up/down sweep (ngspice behavioral, continuous mode)
+Circuit: * hysteresis up/down sweep (ngspice v_diff export + python replay)
 
 Doing analysis at TEMP = 27.000000 and TNOM = 27.000000
 
@@ -27,6 +27,6 @@ vclk#branch                                  0
 vvin#branch                                  0
 vvip#branch                                  0
 
- Reference value :  3.26501e-04 Reference value :  6.71189e-04 Reference value :  9.97558e-04
-No. of Data Rows : 36427
+ Reference value :  1.95013e-04 Reference value :  3.84500e-04 Reference value :  5.72558e-04 Reference value :  7.49000e-04 Reference value :  9.15000e-04
+No. of Data Rows : 62925
 Note: Simulation executed from .control section 

@@ -1,0 +1,9 @@
+{
+  "v_trip_up_v": 0.4959919839679,
+  "v_trip_dn_v": 0.50320641282565,
+  "hysteresis_measured_v": 0.007214428857750033,
+  "hysteresis_config_v": 0.008,
+  "engine": "spectre",
+  "port_style": "single_ended",
+  "use_case": "generic"
+}

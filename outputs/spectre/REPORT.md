@@ -1,6 +1,6 @@
 # comparator-model — bench summary
 
-- **Generated:** 2026-06-07 03:07:49 UTC
+- **Generated:** 2026-06-07 17:25:27 UTC
 - **Engine:** spectre
 
 ## Metrics
@@ -16,7 +16,7 @@
 | `delay.use_case` | generic |
 | `hysteresis.engine` | spectre |
 | `hysteresis.hysteresis_config_v` | 0 |
-| `hysteresis.hysteresis_measured_v` | 0 |
+| `hysteresis.hysteresis_measured_v` | 1.603e-10 |
 | `hysteresis.port_style` | single_ended |
 | `hysteresis.use_case` | generic |
 | `hysteresis.v_trip_dn_v` | 0.5 |

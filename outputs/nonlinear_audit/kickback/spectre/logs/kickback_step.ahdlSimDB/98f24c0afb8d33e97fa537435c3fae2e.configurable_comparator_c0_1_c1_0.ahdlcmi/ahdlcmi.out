@@ -1,0 +1,90 @@
+ahdlcmicompile: Compiling ahdlcmi in ./kickback_step.ahdlSimDB//98f24c0afb8d33e97fa537435c3fae2e.configurable_comparator_c0_1_c1_0.ahdlcmi/Linux-64/ for Linux-64 with optimize using gcc on Mon Jun  8 00:16:05 CST 2026 [5.0]
+ahdlcmicompile: Generating makefile
+PATH:  /eda/cadence/SPECTRE241/bin:/eda/cadence/SPECTRE241/tools/bin/64bit:/eda/cadence/SPECTRE241/tools/bin:/usr/local/balsa/bin:/usr/local/cuda/bin:/eda/cadence/PVS241/tools/bin:/eda/cadence/SPECTRE241/tools/spectre/bin:/eda/cadence/IC231/tools/bin:/eda/cadence/IC231/tools/dfII/bin:/eda/calibre2020/aoj_cal_2020.4_34.17/bin:/home/yongfu/proj/circuit-calibration/adc-calibration/.venv/bin:/home/yongfu/.local/bin:/home/yongfu/bin:/usr/local/balsa/bin:/usr/share/Modules/bin:/usr/local/cuda/bin:/usr/local/bin:/usr/bin:/usr/local/sbin:/usr/sbin:/bin
+LD_LIBRARY_PATH:  /eda/cadence/SPECTRE241/tools/TPtools/libstdc++6/lib/64bit:/eda/cadence/SPECTRE241/tools/TPtools/cuda/lib64:/eda/cadence/SPECTRE241/tools/giganta/lib/64bit:/eda/cadence/SPECTRE241/tools/mdl/lib/64bit:/eda/cadence/SPECTRE241/tools/mmsim/lib/64bit:/eda/cadence/SPECTRE241/tools/hdf/lib/64bit:/eda/cadence/SPECTRE241/tools/python/64bit/lib:/eda/cadence/SPECTRE241/tools/inca/lib/64bit:/eda/cadence/SPECTRE241/tools/awrmwo/lib/64bit:/eda/cadence/SPECTRE241/tools/spectre/lib/64bit:/eda/cadence/SPECTRE241/tools/dfII/lib/64bit:/eda/cadence/SPECTRE241/tools/TPtools/libstdc++/lib64:/eda/cadence/SPECTRE241/tools/TPtools/zlib/lib64:/eda/cadence/SPECTRE241/tools/TPtools/abseil/lib64:/eda/cadence/SPECTRE241/tools/TPtools/grpc/lib64:/eda/cadence/SPECTRE241/tools/TPtools/protobuf/lib64:/eda/cadence/SPECTRE241/tools/TPtools/libffi/lib64:/eda/cadence/SPECTRE241/tools/fmc/lib/64bit:/eda/cadence/SPECTRE241/tools/lib/64bit:/eda/cadence/SPECTRE241/tools/lib/64bit:/eda/cadence/SPECTRE241/tools/lib:/eda/cadence/SPECTRE241/tools/lib/64bit/RHEL/RHEL9:/usr/local/balsa/lib:/usr/local/lib:/usr/local/balsa/lib:/usr/local/lib
+/eda/cadence/SPECTRE241/tools.lnx86/spectre/ahdlcmi/bin/gnumake -j1 -f GNUmakefile
+Cleaning ./obj/optimize/5.0
+rm -f -rf ./obj/optimize/5.0
+Compiling C file configurable_comparator_c0_1_c1_0_func.c (optimize)
+/eda/cadence/SPECTRE241/tools.lnx86/spectre/ahdlcmi/bin/64bit/ahdlcc 0 /eda/cadence/SPECTRE241/tools.lnx86/cdsgcc/gcc/12.3/bin/gcc  -ffast-math  -fno-unsafe-math-optimizations -Wno-error=int-conversion -O3 -m64 -DSYSV -DSVR4 -D_REENTRANT -fPIC   -DconfigSPECTRE -I. -I/eda/cadence/SPECTRE241/tools.lnx86/spectre/ahdlcmi/include -c configurable_comparator_c0_1_c1_0_func.c -o obj/optimize/5.0/configurable_comparator_c0_1_c1_0_func.o || rm -f -f obj/optimize/5.0/configurable_comparator_c0_1_c1_0_func.o
+rm -f -rf configurable_comparator_c0_1_c1_0_func.c
+Compiling C file configurable_comparator_c0_1_c1_0_DcFuncDerLoad.c (optimize)
+/eda/cadence/SPECTRE241/tools.lnx86/spectre/ahdlcmi/bin/64bit/ahdlcc 0 /eda/cadence/SPECTRE241/tools.lnx86/cdsgcc/gcc/12.3/bin/gcc  -ffast-math  -fno-unsafe-math-optimizations -Wno-error=int-conversion -O3 -m64 -DSYSV -DSVR4 -D_REENTRANT -fPIC   -DconfigSPECTRE -I. -I/eda/cadence/SPECTRE241/tools.lnx86/spectre/ahdlcmi/include -c configurable_comparator_c0_1_c1_0_DcFuncDerLoad.c -o obj/optimize/5.0/configurable_comparator_c0_1_c1_0_DcFuncDerLoad.o || rm -f -f obj/optimize/5.0/configurable_comparator_c0_1_c1_0_DcFuncDerLoad.o
+rm -f -rf configurable_comparator_c0_1_c1_0_DcFuncDerLoad.c
+Compiling C file configurable_comparator_c0_1_c1_0_DcFuncLoad.c (optimize)
+/eda/cadence/SPECTRE241/tools.lnx86/spectre/ahdlcmi/bin/64bit/ahdlcc 0 /eda/cadence/SPECTRE241/tools.lnx86/cdsgcc/gcc/12.3/bin/gcc  -ffast-math  -fno-unsafe-math-optimizations -Wno-error=int-conversion -O3 -m64 -DSYSV -DSVR4 -D_REENTRANT -fPIC   -DconfigSPECTRE -I. -I/eda/cadence/SPECTRE241/tools.lnx86/spectre/ahdlcmi/include -c configurable_comparator_c0_1_c1_0_DcFuncLoad.c -o obj/optimize/5.0/configurable_comparator_c0_1_c1_0_DcFuncLoad.o || rm -f -f obj/optimize/5.0/configurable_comparator_c0_1_c1_0_DcFuncLoad.o
+rm -f -rf configurable_comparator_c0_1_c1_0_DcFuncLoad.c
+Compiling C file configurable_comparator_c0_1_c1_0_TranFuncDerLoad.c (optimize)
+/eda/cadence/SPECTRE241/tools.lnx86/spectre/ahdlcmi/bin/64bit/ahdlcc 0 /eda/cadence/SPECTRE241/tools.lnx86/cdsgcc/gcc/12.3/bin/gcc  -ffast-math  -fno-unsafe-math-optimizations -Wno-error=int-conversion -O3 -m64 -DSYSV -DSVR4 -D_REENTRANT -fPIC   -DconfigSPECTRE -I. -I/eda/cadence/SPECTRE241/tools.lnx86/spectre/ahdlcmi/include -c configurable_comparator_c0_1_c1_0_TranFuncDerLoad.c -o obj/optimize/5.0/configurable_comparator_c0_1_c1_0_TranFuncDerLoad.o || rm -f -f obj/optimize/5.0/configurable_comparator_c0_1_c1_0_TranFuncDerLoad.o
+rm -f -rf configurable_comparator_c0_1_c1_0_TranFuncDerLoad.c
+Compiling C file configurable_comparator_c0_1_c1_0_TranFuncLoad.c (optimize)
+/eda/cadence/SPECTRE241/tools.lnx86/spectre/ahdlcmi/bin/64bit/ahdlcc 0 /eda/cadence/SPECTRE241/tools.lnx86/cdsgcc/gcc/12.3/bin/gcc  -ffast-math  -fno-unsafe-math-optimizations -Wno-error=int-conversion -O3 -m64 -DSYSV -DSVR4 -D_REENTRANT -fPIC   -DconfigSPECTRE -I. -I/eda/cadence/SPECTRE241/tools.lnx86/spectre/ahdlcmi/include -c configurable_comparator_c0_1_c1_0_TranFuncLoad.c -o obj/optimize/5.0/configurable_comparator_c0_1_c1_0_TranFuncLoad.o || rm -f -f obj/optimize/5.0/configurable_comparator_c0_1_c1_0_TranFuncLoad.o
+rm -f -rf configurable_comparator_c0_1_c1_0_TranFuncLoad.c
+Compiling C file configurable_comparator_c0_1_c1_0_OpPointCalc.c (optimize)
+/eda/cadence/SPECTRE241/tools.lnx86/spectre/ahdlcmi/bin/64bit/ahdlcc 0 /eda/cadence/SPECTRE241/tools.lnx86/cdsgcc/gcc/12.3/bin/gcc  -ffast-math  -fno-unsafe-math-optimizations -Wno-error=int-conversion -O3 -m64 -DSYSV -DSVR4 -D_REENTRANT -fPIC   -DconfigSPECTRE -I. -I/eda/cadence/SPECTRE241/tools.lnx86/spectre/ahdlcmi/include -c configurable_comparator_c0_1_c1_0_OpPointCalc.c -o obj/optimize/5.0/configurable_comparator_c0_1_c1_0_OpPointCalc.o || rm -f -f obj/optimize/5.0/configurable_comparator_c0_1_c1_0_OpPointCalc.o
+rm -f -rf configurable_comparator_c0_1_c1_0_OpPointCalc.c
+Compiling C file configurable_comparator_c0_1_c1_0_cmi_c.c (optimize)
+/eda/cadence/SPECTRE241/tools.lnx86/spectre/ahdlcmi/bin/64bit/ahdlcc 0 /eda/cadence/SPECTRE241/tools.lnx86/cdsgcc/gcc/12.3/bin/gcc  -ffast-math  -fno-unsafe-math-optimizations -Wno-error=int-conversion -O3 -m64 -DSYSV -DSVR4 -D_REENTRANT -fPIC   -DconfigSPECTRE -I. -I/eda/cadence/SPECTRE241/tools.lnx86/spectre/ahdlcmi/include -I/eda/cadence/SPECTRE241/tools.lnx86/cmi/include -c configurable_comparator_c0_1_c1_0_cmi_c.c -o obj/optimize/5.0/configurable_comparator_c0_1_c1_0_cmi_c.o || rm -f -f obj/optimize/5.0/configurable_comparator_c0_1_c1_0_cmi_c.o
+<stdin>: In function 'configurable_comparator_c0_1_c1_0_pPrintDescription':
+<stdin>:1876:3: warning: implicit declaration of function 'msgWrite' [-Wimplicit-function-declaration]
+<stdin>:1878:67: warning: implicit declaration of function 'devGetRFinFreqDomain' [-Wimplicit-function-declaration]
+<stdin>: In function 'configurable_comparator_c0_1_c1_0_pGetInstanceParams':
+<stdin>:2145:41: warning: implicit declaration of function 'devGetInstKnotStatus'; did you mean 'devGetInstState'? [-Wimplicit-function-declaration]
+<stdin>: In function 'configurable_comparator_c0_1_c1_0_pDC_Load':
+<stdin>:2440:41: warning: passing argument 1 of 'aslDevFillZeorDiagonalElemet' makes pointer from integer without a cast [-Wint-conversion]
+In file included from <stdin>:24:
+/eda/cadence/SPECTRE241/tools.lnx86/spectre/ahdlcmi/include/ahdlDevLibGlobal.h:2884:63: note: expected 'void *' but argument is of type 'long int'
+ 2884 | ASL_FUNC_DECL_START extern void aslDevFillZeorDiagonalElemet( void *, int, unsigned int, struct ahdlFuncModeParam * );
+      |                                                               ^~~~~~
+<stdin>: In function 'configurable_comparator_c0_1_c1_0_pCompare':
+<stdin>:3243:3: warning: implicit declaration of function 'spReplaceMatrixPointer'; did you mean 'aslDevLaplaceGetMatrixPointer'? [-Wimplicit-function-declaration]
+<stdin>:3247:36: warning: assignment to 'long int' from 'long int *' makes integer from pointer without a cast [-Wint-conversion]
+<stdin>:3248:23: warning: passing argument 1 of 'memcpy' makes pointer from integer without a cast [-Wint-conversion]
+In file included from /eda/cadence/SPECTRE241/tools.lnx86/spectre/ahdlcmi/include/ahdlPiCmi.h:5,
+                 from /eda/cadence/SPECTRE241/tools.lnx86/spectre/ahdlcmi/include/ahdlDevLibGlobal.h:80:
+/usr/include/string.h:43:39: note: expected 'void * restrict' but argument is of type 'long int'
+   43 | extern void *memcpy (void *__restrict __dest, const void *__restrict __src,
+      |                      ~~~~~~~~~~~~~~~~~^~~~~~
+<stdin>:3248:57: warning: passing argument 2 of 'memcpy' makes pointer from integer without a cast [-Wint-conversion]
+/usr/include/string.h:43:70: note: expected 'const void * restrict' but argument is of type 'long int'
+   43 | extern void *memcpy (void *__restrict __dest, const void *__restrict __src,
+      |                                               ~~~~~~~~~~~~~~~~~~~~~~~^~~~~
+<stdin>:3250:36: warning: assignment to 'long int' from 'void *' makes integer from pointer without a cast [-Wint-conversion]
+<stdin>: In function 'configurable_comparator_c0_1_c1_0_pMapSignals':
+<stdin>:3312:26: warning: comparison between pointer and integer
+<stdin>: In function 'configurable_comparator_c0_1_c1_0_pGetMatrixPointers':
+<stdin>:3438:33: warning: assignment to 'long int' from 'void *' makes integer from pointer without a cast [-Wint-conversion]
+<stdin>: In function 'configurable_comparator_c0_1_c1_0_pAnalTranLoad':
+<stdin>:4383:42: warning: passing argument 1 of 'aslDevFillZeorDiagonalElemet' makes pointer from integer without a cast [-Wint-conversion]
+/eda/cadence/SPECTRE241/tools.lnx86/spectre/ahdlcmi/include/ahdlDevLibGlobal.h:2884:63: note: expected 'void *' but argument is of type 'long int'
+ 2884 | ASL_FUNC_DECL_START extern void aslDevFillZeorDiagonalElemet( void *, int, unsigned int, struct ahdlFuncModeParam * );
+      |                                                               ^~~~~~
+<stdin>: In function 'configurable_comparator_c0_1_c1_0_pSaveRestart':
+<stdin>:4670:13: warning: implicit declaration of function 'mmsThreshSR' [-Wimplicit-function-declaration]
+<stdin>:4677:4: warning: implicit declaration of function 'pklAccessDouble' [-Wimplicit-function-declaration]
+<stdin>:4678:30: warning: passing argument 2 of 'aslDevAvarSR' from incompatible pointer type [-Wincompatible-pointer-types]
+/eda/cadence/SPECTRE241/tools.lnx86/spectre/ahdlcmi/include/ahdlDevLibGlobal.h:1230:58: note: expected 'struct ahdlAnalogVar *' but argument is of type 'char *'
+ 1230 | ASL_FUNC_DECL_START extern PklError_e aslDevAvarSR( int, struct ahdlAnalogVar *, char *, char *, char *, PklJar_t * );
+      |                                                          ^~~~~~~~~~~~~~~~~~~~~~
+<stdin>: In function 'configurable_comparator_c0_1_c1_0_pSaveRestartInst':
+<stdin>:4758:28: warning: passing argument 2 of 'aslDevAvarSR' from incompatible pointer type [-Wincompatible-pointer-types]
+/eda/cadence/SPECTRE241/tools.lnx86/spectre/ahdlcmi/include/ahdlDevLibGlobal.h:1230:58: note: expected 'struct ahdlAnalogVar *' but argument is of type 'char *'
+ 1230 | ASL_FUNC_DECL_START extern PklError_e aslDevAvarSR( int, struct ahdlAnalogVar *, char *, char *, char *, PklJar_t * );
+      |                                                          ^~~~~~~~~~~~~~~~~~~~~~
+<stdin>: In function 'ahdlconfigurable_comparator_c0_1_c1_0DescInstall':
+<stdin>:4916:2: warning: implicit declaration of function 'descSetNominalName'; did you mean 'descSetTerminalNames'? [-Wimplicit-function-declaration]
+<stdin>:4930:2: warning: implicit declaration of function 'descSetModelParamDesc'; did you mean 'descSetInstParamDesc'? [-Wimplicit-function-declaration]
+<stdin>:4931:2: warning: implicit declaration of function 'descSetModelParamCount'; did you mean 'descSetInstParamCount'? [-Wimplicit-function-declaration]
+<stdin>:4945:2: warning: implicit declaration of function 'descSetDefaultModelParams'; did you mean 'descSetDefaultModel'? [-Wimplicit-function-declaration]
+<stdin>:4946:2: warning: implicit declaration of function 'descSetSetModelParams'; did you mean 'descSetSetInstanceParams'? [-Wimplicit-function-declaration]
+<stdin>:4947:2: warning: implicit declaration of function 'descSetGetModelParams'; did you mean 'descSetGetInstanceParams'? [-Wimplicit-function-declaration]
+<stdin>:4954:2: warning: implicit declaration of function 'descSetDeviceType'; did you mean 'descSetDelete'? [-Wimplicit-function-declaration]
+<stdin>:4956:2: warning: implicit declaration of function 'descSetSetContrInfoPtr' [-Wimplicit-function-declaration]
+<stdin>:4964:2: warning: implicit declaration of function 'descSetCopySignals'; did you mean 'descSetMapSignals'? [-Wimplicit-function-declaration]
+<stdin>:4994:2: warning: implicit declaration of function 'descSetPrintDescription' [-Wimplicit-function-declaration]
+<stdin>:4996:2: warning: implicit declaration of function 'descSetVATermInfo'; did you mean 'descSetGetInfo'? [-Wimplicit-function-declaration]
+<stdin>:4997:2: warning: implicit declaration of function 'descSetGetNodeNamesForBranch' [-Wimplicit-function-declaration]
+<stdin>:4998:2: warning: implicit declaration of function 'descSetGetLinearityFactor' [-Wimplicit-function-declaration]
+rm -f -rf configurable_comparator_c0_1_c1_0_cmi_c.c
+/eda/cadence/SPECTRE241/tools.lnx86/cdsgcc/gcc/12.3/bin/gcc -shared -O3 -m64 -fPIC -o obj/optimize/5.0/libahdlcmi_configurable_comparator_c0_1_c1_0.so ./obj/optimize/5.0/configurable_comparator_c0_1_c1_0_func.o ./obj/optimize/5.0/configurable_comparator_c0_1_c1_0_DcFuncDerLoad.o ./obj/optimize/5.0/configurable_comparator_c0_1_c1_0_DcFuncLoad.o ./obj/optimize/5.0/configurable_comparator_c0_1_c1_0_TranFuncDerLoad.o ./obj/optimize/5.0/configurable_comparator_c0_1_c1_0_TranFuncLoad.o ./obj/optimize/5.0/configurable_comparator_c0_1_c1_0_OpPointCalc.o ./obj/optimize/5.0/configurable_comparator_c0_1_c1_0_cmi_c.o  -Wl,-rpath,/usr/lib -Wl,-rpath,/lib -lm -s 
+rm -f -f ./obj/optimize/5.0/configurable_comparator_c0_1_c1_0_func.o ./obj/optimize/5.0/configurable_comparator_c0_1_c1_0_DcFuncDerLoad.o ./obj/optimize/5.0/configurable_comparator_c0_1_c1_0_DcFuncLoad.o ./obj/optimize/5.0/configurable_comparator_c0_1_c1_0_TranFuncDerLoad.o ./obj/optimize/5.0/configurable_comparator_c0_1_c1_0_TranFuncLoad.o ./obj/optimize/5.0/configurable_comparator_c0_1_c1_0_OpPointCalc.o ./obj/optimize/5.0/configurable_comparator_c0_1_c1_0_cmi_c.o 

@@ -1,0 +1,180 @@
+
+Spectre (R) Circuit Simulator
+Version 24.1.0.167.isr2 64bit -- 28 Nov 2024
+Copyright (C) 1989-2024 Cadence Design Systems, Inc. All rights reserved worldwide. Cadence and Spectre are registered trademarks of Cadence Design Systems, Inc. All others are the property of their respective holders.
+
+Includes RSA BSAFE(R) Cryptographic or Security Protocol Software from RSA Security, Inc.
+
+User: yongfu   Host: river   HostID: 7F0100   PID: 130355
+Memory  available: 291.8320 GB  physical: 405.0724 GB
+Linux   : Red Hat Enterprise Linux release 9.7 (Plow)
+CPU Type: Intel(R) Xeon(R) CPU E5-2678 v3 @ 2.50GHz
+        Socket: Processors [Frequency] (Hyperthreaded Processor)
+        0:       0 [2899.7] ( 24 ),  1 [2899.7] ( 25 ),  2 [2900.1] ( 26 )
+                 3 [2899.7] ( 27 ),  4 [2900.7] ( 28 ),  5 [2899.5] ( 29 )
+                 6 [2903.1] ( 30 ),  7 [2899.7] ( 31 ),  8 [2899.4] ( 32 )
+                 9 [2899.7] ( 33 ), 10 [2899.6] ( 34 ), 11 [2899.8] ( 35 )
+        1:      12 [2894.6] ( 36 ), 13 [2832.3] ( 37 ), 14 [2894.6] ( 38 )
+                15 [2862.2] ( 39 ), 16 [2894.8] ( 40 ), 17 [2894.7] ( 41 )
+                18 [3300.0] ( 42 ), 19 [2881.9] ( 43 ), 20 [2894.7] ( 44 )
+                21 [2888.1] ( 45 ), 22 [2894.7] ( 46 ), 23 [2894.8] ( 47 )
+        
+System load averages (1min, 5min, 15min) : 48.7 %, 47.0 %, 45.2 %
+Hyperthreading is enabled
+
+
+Simulating `/home/yongfu/proj/circuit-calibration/comparator-calibration/model/comparator-model/outputs/nonlinear_final/offset/spectre/logs/netlists/trip_sweep.scs' on river at 12:58:59 AM, Mon Jun 8, 2026 (process id: 130355).
+Current working directory: /home/yongfu/proj/circuit-calibration/comparator-calibration/model/comparator-model/outputs/nonlinear_final/offset/spectre/logs
+Command line:
+    /eda/cadence/SPECTRE241/tools/bin/spectre -64  \
+        /home/yongfu/proj/circuit-calibration/comparator-calibration/model/comparator-model/outputs/nonlinear_final/offset/spectre/logs/netlists/trip_sweep.scs  \
+        -format nutascii -raw  \
+        /home/yongfu/proj/circuit-calibration/comparator-calibration/model/comparator-model/outputs/nonlinear_final/offset/spectre/logs/trip_sweep.nutascii
+
+Licensing Information:
+[00:58:59.080345] Configured Lic search path (24.01-s002): /eda/cadence/license.dat
+
+Licensing Information:
+[00:58:59.045744] Periodic Lic check successful
+
+Loading /eda/cadence/SPECTRE241/tools.lnx86/cmi/lib/64bit/5.0/libinfineon_sh.so ...
+Loading /eda/cadence/SPECTRE241/tools.lnx86/cmi/lib/64bit/5.0/libphilips_I_sh.so ...
+Loading /eda/cadence/SPECTRE241/tools.lnx86/cmi/lib/64bit/5.0/libphilips_sh.so ...
+Loading /eda/cadence/SPECTRE241/tools.lnx86/cmi/lib/64bit/5.0/libsparam_sh.so ...
+Loading /eda/cadence/SPECTRE241/tools.lnx86/cmi/lib/64bit/5.0/libstmodels_sh.so ...
+Reading file:  /home/yongfu/proj/circuit-calibration/comparator-calibration/model/comparator-model/outputs/nonlinear_final/offset/spectre/logs/netlists/trip_sweep.scs
+Reading file:  /eda/cadence/SPECTRE241/tools.lnx86/spectre/etc/configs/spectre.cfg
+Reading file:  /home/yongfu/proj/circuit-calibration/comparator-calibration/model/comparator-model/outputs/nonlinear_final/offset/spectre/logs/netlists/configurable_comparator.va
+Reading file:  /eda/cadence/SPECTRE241/tools.lnx86/spectre/etc/ahdl/constants.vams
+Reading file:  /eda/cadence/SPECTRE241/tools.lnx86/spectre/etc/ahdl/disciplines.vams
+Time for NDB Parsing: CPU = 204.275 ms, elapsed = 409.074 ms.
+Time accumulated: CPU = 321.203 ms, elapsed = 409.076 ms.
+Peak resident memory used = 190 Mbytes.
+
+Existing shared object for module configurable_comparator_c0_0_c1_0 is up to date.
+Installed compiled interface for configurable_comparator_c0_0_c1_0.
+Time for Elaboration: CPU = 75.163 ms, elapsed = 55.701 ms.
+Time accumulated: CPU = 396.495 ms, elapsed = 464.904 ms.
+Peak resident memory used = 200 Mbytes.
+
+
+Time for EDB Visiting: CPU = 625 us, elapsed = 624.895 us.
+Time accumulated: CPU = 398.254 ms, elapsed = 465.67 ms.
+Peak resident memory used = 201 Mbytes.
+
+
+Notice from spectre during topology check.
+    Only one connection to node `v_out'.
+
+
+Netlist title:
+        // Trip / offset sweep for configurable_comparator (Cadence Spectre).
+
+
+Global user options:
+
+Scoped user options:
+
+Circuit inventory:
+              nodes 4
+            vsource 3     
+configurable_comparator 1     
+
+Analysis and control statement inventory:
+               tran 1     
+
+Output statements:
+             .probe 0     
+           .measure 0     
+               save 1     
+
+Time for parsing: CPU = 3.582 ms, elapsed = 1.74403 ms.
+Time accumulated: CPU = 401.923 ms, elapsed = 467.5 ms.
+Peak resident memory used = 204 Mbytes.
+
+~~~~~~~~~~~~~~~~~~~~~~
+Pre-Simulation Summary
+~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~
+
+*************************************************
+Transient Analysis `tran': time = (0 s -> 500 us)
+*************************************************
+DC simulation time: CPU = 372 us, elapsed = 372.887 us.
+Important parameter values:
+    start = 0 s
+    outputstart = 0 s
+    stop = 500 us
+    step = 500 ns
+    maxstep = 250 ns
+    ic = all
+    useprevic = no
+    skipdc = no
+    reltol = 1e-03
+    abstol(V) = 1 uV
+    abstol(I) = 1 pA
+    temp = 27 C
+    tnom = 27 C
+    tempeffects = all
+    errpreset = moderate
+    method = traponly
+    lteratio = 3.5
+    relref = sigglobal
+    cmin = 0 F
+    gmin = 1 pS
+
+
+Output and IC/nodeset summary:
+                 save   4       (voltage)
+
+......9......8......7......6......5......4......3......2......1......0
+Number of accepted tran steps =             14017
+
+Maximum value achieved for any signal of each quantity: 
+V: V(clk) = 1 V
+I: I(VCLK:p) = 0 A
+If your circuit contains signals of the same quantity that are vastly different in size (such as high voltage circuitry combined with low voltage control circuitry), you should consider specifying global option `bin_relref=yes'.
+
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Post-Transient Simulation Summary
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+   -   To further speed up simulation, consider
+          add ++aps on command line
+   -   Non-default settings that could significantly slow down simulation
+          maxstep = 250 ns, default 10 us
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+
+During simulation, the CPU load for active processors is :
+         0 (74.2 %)      1 (96.8 %)      2 (58.3 %)      3 (100.0 %)
+         4 (68.8 %)      5 (6.5 %)       6 (5.2 %)       7 (100.0 %)
+         8 (97.9 %)      9 (11.8 %)     10 (21.1 %)     11 (22.1 %)
+        12 (55.8 %)     13 (12.6 %)     14 (96.8 %)     15 (97.9 %)
+        16 (100.0 %)    17 (97.9 %)     18 (4.2 %)      19 (4.2 %)
+        20 (79.2 %)     21 (97.9 %)     22 (100.0 %)    23 (100.0 %)
+        24 (22.1 %)     25 (16.8 %)     26 (94.7 %)     27 (15.6 %)
+        28 (10.5 %)     29 (100.0 %)    30 (98.9 %)     31 (6.2 %)
+        32 (5.3 %)      33 (100.0 %)    34 (100.0 %)    35 (78.9 %)
+        36 (20.2 %)     37 (100.0 %)    38 (89.5 %)     39 (7.2 %)
+        40 (3.2 %)      41 (96.8 %)     42 (100.0 %)    43 (94.7 %)
+        44 (23.2 %)     45 (96.8 %)     46 (97.9 %)     47 (96.8 %)
+        Total: 2984.8%
+Initial condition solution time: CPU = 423 us, elapsed = 424.147 us.
+Intrinsic tran analysis time:    CPU = 1.01749 s, elapsed = 511.123 ms.
+Total time required for tran analysis `tran': CPU = 1.01944 s, elapsed = 512.079 ms, util. = 199%.
+Time accumulated: CPU = 1.44952 s, elapsed = 993.892 ms.
+Peak resident memory used = 208 Mbytes.
+
+Licensing Information:
+Lic Summary:
+[00:59:00.218482] Cdslmd servers:/eda/cadence/license.dat
+[00:59:00.218519] Feature usage summary:
+[00:59:00.218519] Virtuoso_Spectre
+
+
+Aggregate audit (12:59:00 AM, Mon Jun 8, 2026):
+Time used: CPU = 1.45 s, elapsed = 1.45 s, util. = 100%.
+Time spent in licensing: elapsed = 265 ms, percentage of total = 18.2%.
+Peak memory used = 208 Mbytes.
+Simulation started at: 12:58:59 AM, Mon Jun 8, 2026, ended at: 12:59:00 AM, Mon Jun 8, 2026, with elapsed time (wall clock): 1.45 s.
+spectre completes with 0 errors, 0 warnings, and 2 notices.

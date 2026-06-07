@@ -102,8 +102,12 @@ def read_waveform_wrdata(
         result["clk"] = table[:, 3]
         result[analog_signal] = table[:, 4]
     elif ncol == 4:
-        result["clk"] = table[:, 2]
-        result[analog_signal] = table[:, 3]
+        if analog_signal == "v_out":
+            result["vin"] = table[:, 2]
+            result[analog_signal] = table[:, 3]
+        else:
+            result["clk"] = table[:, 2]
+            result[analog_signal] = table[:, 3]
     else:
         result[analog_signal] = table[:, 2]
         if len(time) > 1:

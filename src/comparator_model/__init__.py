@@ -38,7 +38,12 @@ from comparator_model.model import (
     propagation_delay_s,
     resolve_time_s,
 )
-from comparator_model.noise import sample_input_noise, sample_input_noise_array
+from comparator_model.noise import (
+    sample_input_noise,
+    sample_input_noise_array,
+    sample_va_noise,
+    va_random,
+)
 from comparator_model.report import write_metrics_json, write_summary_md
 from comparator_model.static import (
     HysteresisWaveform,
@@ -95,6 +100,8 @@ __all__ = [
     "resolve_time_s",
     "sample_input_noise",
     "sample_input_noise_array",
+    "sample_va_noise",
+    "va_random",
     "simulate_delay",
     "simulate_delay_vs_cload",
     "simulate_hysteresis_sweep",

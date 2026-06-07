@@ -5,8 +5,6 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass, replace
 
-import numpy as np
-
 from comparator_model.config import (
     ComparatorConfig,
     ComparatorImpairmentConfig,
@@ -14,7 +12,7 @@ from comparator_model.config import (
     PortStyle,
     UseCase,
 )
-from comparator_model.noise import sample_input_noise
+from comparator_model.noise import sample_va_noise
 
 
 @dataclass
@@ -23,6 +21,7 @@ class ComparatorState:
 
     prev_decision: int = -1
     prev_v_out: float = 0.0
+    edge_count: int = 0
 
 
 @dataclass(frozen=True)
@@ -154,7 +153,6 @@ def comparator_step(
     *,
     index: int | None = None,
     clk_rising: bool = True,
-    rng: np.random.Generator | None = None,
 ) -> tuple[ComparatorState, ComparatorStepResult]:
     """Advance the comparator by one time sample."""
     cmp_index = cfg.flash_index if index is None else index
@@ -174,10 +172,9 @@ def comparator_step(
             decided=False,
         )
 
-    generator = rng if rng is not None else np.random.default_rng(imp.noise_seed)
     v_diff = effective_differential(vip_v, vin_v, cfg, imp, index=cmp_index)
     v_diff_eff = apply_hysteresis(v_diff, state.prev_decision, imp.hysteresis_v)
-    v_diff_eff += sample_input_noise(imp, generator)
+    v_diff_eff += sample_va_noise(imp, state.edge_count)
     decision = comparator_decision(v_diff_eff, prev_decision=state.prev_decision)
     overdrive = abs(v_diff_eff)
     latched = cfg.mode == ComparatorMode.LATCHED
@@ -186,7 +183,11 @@ def comparator_step(
     v_out = logic_from_decision(decision, cfg)
     delta_vip, delta_vin = kickback_deltas(decision, state.prev_decision, imp)
 
-    new_state = ComparatorState(prev_decision=decision, prev_v_out=v_out)
+    new_state = ComparatorState(
+        prev_decision=decision,
+        prev_v_out=v_out,
+        edge_count=state.edge_count + 1,
+    )
     return new_state, ComparatorStepResult(
         v_diff=v_diff,
         v_diff_eff=v_diff_eff,

@@ -1,0 +1,9 @@
+{
+  "v_trip_v": 0.5032064128256499,
+  "v_ref_expected_v": 0.5,
+  "offset_error_v": 0.003206412825649929,
+  "offset_error_lsb": 3.2833667334655274,
+  "engine": "spectre",
+  "port_style": "single_ended",
+  "use_case": "generic"
+}

@@ -1,0 +1,40 @@
+{
+  "trip": {
+    "v_trip_v": 0.5,
+    "v_ref_expected_v": 0.5,
+    "offset_error_v": 0.0,
+    "offset_error_lsb": 0.0,
+    "engine": "python",
+    "port_style": "single_ended",
+    "use_case": "generic"
+  },
+  "hysteresis": {
+    "v_trip_up_v": 0.49599198396793587,
+    "v_trip_dn_v": 0.5032064128256513,
+    "hysteresis_measured_v": 0.007214428857715394,
+    "hysteresis_config_v": 0.008,
+    "engine": "python",
+    "port_style": "single_ended",
+    "use_case": "generic"
+  },
+  "kickback": {
+    "delta_vip_v": -0.09999999999999999,
+    "delta_vin_v": 0.09999999999999999,
+    "v_diff_before_v": -9.999999999732445e-07,
+    "decision": -1,
+    "prev_decision": 1,
+    "kickback_coulombs": 1e-14,
+    "engine": "python",
+    "port_style": "single_ended",
+    "use_case": "generic"
+  },
+  "delay": {
+    "t_pd_measured_s": 6.250000000000004e-08,
+    "t_pd_model_s": 5.0100000000000005e-08,
+    "overdrive_v": 0.02,
+    "c_load_f": 1e-13,
+    "engine": "python",
+    "port_style": "single_ended",
+    "use_case": "generic"
+  }
+}

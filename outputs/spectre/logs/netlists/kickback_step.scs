@@ -3,7 +3,7 @@
 
 simulator lang=spectre
 
-ahdl_include "/home/yongfu/proj/circuit-model/comparator-model/outputs/spectre/logs/netlists/configurable_comparator.va"
+ahdl_include "/home/yongfu/proj/circuit-calibration/comparator-calibration/model/comparator-model/outputs/spectre/logs/netlists/configurable_comparator.va"
 parameters mode=0
 parameters port_style=1
 parameters offset_v=0.0

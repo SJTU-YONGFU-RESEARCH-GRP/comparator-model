@@ -113,7 +113,11 @@ def _simulate_delay_waveform(
             pending_time = time_s[idx] + t_pd_model
 
         if pending_v_out is not None and time_s[idx] >= pending_time:
-            state = ComparatorState(prev_decision=result.decision, prev_v_out=pending_v_out)
+            state = ComparatorState(
+                prev_decision=result.decision,
+                prev_v_out=pending_v_out,
+                edge_count=state.edge_count,
+            )
             if np.isnan(t_cross):
                 t_cross = float(time_s[idx])
 

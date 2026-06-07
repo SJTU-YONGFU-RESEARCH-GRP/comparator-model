@@ -1,0 +1,272 @@
+# Spectre simulation log: hysteresis_sweep.scs
+Generated: 2026-06-07 16:15:58 UTC
+Spectre run directory: /home/yongfu/proj/circuit-calibration/comparator-calibration/model/comparator-model/outputs/nonlinear_audit/hysteresis/spectre/logs
+Command: /eda/cadence/SPECTRE241/tools/bin/spectre /home/yongfu/proj/circuit-calibration/comparator-calibration/model/comparator-model/outputs/nonlinear_audit/hysteresis/spectre/logs/netlists/hysteresis_sweep.scs -format nutascii -raw /home/yongfu/proj/circuit-calibration/comparator-calibration/model/comparator-model/outputs/nonlinear_audit/hysteresis/spectre/logs/hysteresis_sweep.nutascii
+Raw output: /home/yongfu/proj/circuit-calibration/comparator-calibration/model/comparator-model/outputs/nonlinear_audit/hysteresis/spectre/logs/hysteresis_sweep.nutascii
+
+Spectre (R) Circuit Simulator
+Version 24.1.0.167.isr2 64bit -- 28 Nov 2024
+Copyright (C) 1989-2024 Cadence Design Systems, Inc. All rights reserved
+        worldwide. Cadence and Spectre are registered trademarks of Cadence
+        Design Systems, Inc. All others are the property of their respective
+        holders.
+
+Includes RSA BSAFE(R) Cryptographic or Security Protocol Software from RSA
+        Security, Inc.
+
+User: yongfu   Host: river   HostID: 7F0100   PID: 4193058
+Memory  available: 298.7471 GB  physical: 405.0724 GB
+Linux   : Red Hat Enterprise Linux release 9.7 (Plow)
+CPU Type: Intel(R) Xeon(R) CPU E5-2678 v3 @ 2.50GHz
+        Socket: Processors [Frequency] (Hyperthreaded Processor)
+        0:       0 [2899.5] ( 24 ),  1 [3300.0] ( 25 ),  2 [2900.6] ( 26 )
+                 3 [3300.0] ( 27 ),  4 [3300.0] ( 28 ),  5 [2898.0] ( 29 )
+                 6 [2901.5] ( 30 ),  7 [2899.7] ( 31 ),  8 [2893.0] ( 32 )
+                 9 [3300.0] ( 33 ), 10 [2899.7] ( 34 ), 11 [2899.8] ( 35 )
+        1:      12 [3300.0] ( 36 ), 13 [2899.4] ( 37 ), 14 [3300.0] ( 38 )
+                15 [2899.5] ( 39 ), 16 [3300.0] ( 40 ), 17 [2899.9] ( 41 )
+                18 [3300.0] ( 42 ), 19 [2899.6] ( 43 ), 20 [3300.0] ( 44 )
+                21 [2896.6] ( 45 ), 22 [2899.7] ( 46 ), 23 [2899.7] ( 47 )
+        
+System load averages (1min, 5min, 15min) : 30.4 %, 30.0 %, 31.3 %
+Hyperthreading is enabled
+
+
+Simulating
+        `/home/yongfu/proj/circuit-calibration/comparator-calibration/model/comparator-model/outputs/nonlinear_audit/hysteresis/spectre/logs/netlists/hysteresis_sweep.scs'
+        on river at 12:15:58 AM, Mon Jun 8, 2026 (process id: 4193058).
+Current working directory:
+        /home/yongfu/proj/circuit-calibration/comparator-calibration/model/comparator-model/outputs/nonlinear_audit/hysteresis/spectre/logs
+Command line:
+    /eda/cadence/SPECTRE241/tools/bin/spectre -64  \
+        /home/yongfu/proj/circuit-calibration/comparator-calibration/model/comparator-model/outputs/nonlinear_audit/hysteresis/spectre/logs/netlists/hysteresis_sweep.scs
+        \
+        -format nutascii -raw  \
+       
+        /home/yongfu/proj/circuit-calibration/comparator-calibration/model/comparator-model/outputs/nonlinear_audit/hysteresis/spectre/logs/hysteresis_sweep.nutascii
+Licensing Information:
+[00:15:58.080281] Configured Lic search path (24.01-s002):
+        /eda/cadence/license.dat
+
+Licensing Information:
+[00:15:58.107907] Periodic Lic check successful
+
+Reading file: 
+        /home/yongfu/proj/circuit-calibration/comparator-calibration/model/comparator-model/outputs/nonlinear_audit/hysteresis/spectre/logs/netlists/hysteresis_sweep.scs
+Reading file: 
+        /eda/cadence/SPECTRE241/tools.lnx86/spectre/etc/configs/spectre.cfg
+Reading file: 
+        /home/yongfu/proj/circuit-calibration/comparator-calibration/model/comparator-model/outputs/nonlinear_audit/hysteresis/spectre/logs/netlists/configurable_comparator.va
+Reading file: 
+        /eda/cadence/SPECTRE241/tools.lnx86/spectre/etc/ahdl/constants.vams
+Reading file: 
+        /eda/cadence/SPECTRE241/tools.lnx86/spectre/etc/ahdl/disciplines.vams
+
+Notice from spectre during AHDL read-in.
+    "/home/yongfu/proj/circuit-calibration/comparator-calibration/model/comparator-model/outputs/nonlinear_audit/hysteresis/spectre/logs/netlists/configurable_comparator.va",
+        line 18:  Module configurable_comparator is a compact model. As a
+        result, it has been optimized automatically for better performance. For
+        more information on compact models, refer to the Cadence Verilog-A
+        Language Reference manual.
+
+Time for NDB Parsing: CPU = 245.762 ms, elapsed = 419.649 ms.
+Time accumulated: CPU = 350.186 ms, elapsed = 419.651 ms.
+Peak resident memory used = 174 Mbytes.
+
+
+Warning from spectre during AHDL read-in.
+    WARNING (VACOMP-2409):
+        "/home/yongfu/proj/circuit-calibration/comparator-calibration/model/comparator-model/outputs/nonlinear_audit/hysteresis/spectre/logs/netlists/configurable_comparator.va",
+        line 57: A variable `d_prev' in compact module
+        `configurable_comparator' has not been assigned a value, and therefore,
+        it has been processed as a hidden state variable. This may slow down
+        the simulation. Assign a value to the variable before using it, or set
+        the 'CDS_AHDL_IGNORE_HIDDEN_STATE' environment variable to YES to
+        process all hidden state variables as non-hidden state variables for
+        all Verilog-A modules. Alternatively, specify the (*
+        ignore_hidden_state="all" *) attribute to process the hidden state
+        variables as non-hidden state variables in the module.
+    WARNING (VACOMP-2409):
+        "/home/yongfu/proj/circuit-calibration/comparator-calibration/model/comparator-model/outputs/nonlinear_audit/hysteresis/spectre/logs/netlists/configurable_comparator.va",
+        line 58: A variable `decision' in compact module
+        `configurable_comparator' has not been assigned a value, and therefore,
+        it has been processed as a hidden state variable. This may slow down
+        the simulation. Assign a value to the variable before using it, or set
+        the 'CDS_AHDL_IGNORE_HIDDEN_STATE' environment variable to YES to
+        process all hidden state variables as non-hidden state variables for
+        all Verilog-A modules. Alternatively, specify the (*
+        ignore_hidden_state="all" *) attribute to process the hidden state
+        variables as non-hidden state variables in the module.
+    WARNING (VACOMP-2409):
+        "/home/yongfu/proj/circuit-calibration/comparator-calibration/model/comparator-model/outputs/nonlinear_audit/hysteresis/spectre/logs/netlists/configurable_comparator.va",
+        line 59: A variable `edge_count' in compact module
+        `configurable_comparator' has not been assigned a value, and therefore,
+        it has been processed as a hidden state variable. This may slow down
+        the simulation. Assign a value to the variable before using it, or set
+        the 'CDS_AHDL_IGNORE_HIDDEN_STATE' environment variable to YES to
+        process all hidden state variables as non-hidden state variables for
+        all Verilog-A modules. Alternatively, specify the (*
+        ignore_hidden_state="all" *) attribute to process the hidden state
+        variables as non-hidden state variables in the module.
+    WARNING (VACOMP-2409):
+        "/home/yongfu/proj/circuit-calibration/comparator-calibration/model/comparator-model/outputs/nonlinear_audit/hysteresis/spectre/logs/netlists/configurable_comparator.va",
+        line 60: A variable `rand_seed' in compact module
+        `configurable_comparator' has not been assigned a value, and therefore,
+        it has been processed as a hidden state variable. This may slow down
+        the simulation. Assign a value to the variable before using it, or set
+        the 'CDS_AHDL_IGNORE_HIDDEN_STATE' environment variable to YES to
+        process all hidden state variables as non-hidden state variables for
+        all Verilog-A modules. Alternatively, specify the (*
+        ignore_hidden_state="all" *) attribute to process the hidden state
+        variables as non-hidden state variables in the module.
+    WARNING (VACOMP-2409):
+        "/home/yongfu/proj/circuit-calibration/comparator-calibration/model/comparator-model/outputs/nonlinear_audit/hysteresis/spectre/logs/netlists/configurable_comparator.va",
+        line 68: A variable `t_delay' in compact module
+        `configurable_comparator' has not been assigned a value, and therefore,
+        it has been processed as a hidden state variable. This may slow down
+        the simulation. Assign a value to the variable before using it, or set
+        the 'CDS_AHDL_IGNORE_HIDDEN_STATE' environment variable to YES to
+        process all hidden state variables as non-hidden state variables for
+        all Verilog-A modules. Alternatively, specify the (*
+        ignore_hidden_state="all" *) attribute to process the hidden state
+        variables as non-hidden state variables in the module.
+        Further occurrences of this warning will be suppressed.
+
+Compiling ahdlcmi module library for configurable_comparator_c0_0_c1_0.
+Finished compilation in 2.34 s (elapsed) for
+        configurable_comparator_c0_0_c1_0.
+Installed compiled interface for configurable_comparator_c0_0_c1_0.
+Time for Elaboration: CPU = 2.53059 s, elapsed = 2.4534 s.
+Time accumulated: CPU = 2.88091 s, elapsed = 2.87318 s.
+Peak resident memory used = 193 Mbytes.
+
+
+Time for EDB Visiting: CPU = 2.199 ms, elapsed = 1.20783 ms.
+Time accumulated: CPU = 2.88327 s, elapsed = 2.87455 s.
+Peak resident memory used = 194 Mbytes.
+
+
+Notice from spectre during topology check.
+    Only one connection to node `v_out'.
+
+
+Netlist title:
+        // Hysteresis up/down sweep for configurable_comparator (Cadence
+        Spectre).
+
+
+Global user options:
+
+Scoped user options:
+
+Circuit inventory:
+              nodes 4
+            vsource 3     
+configurable_comparator 1     
+
+Analysis and control statement inventory:
+               tran 1     
+
+Output statements:
+             .probe 0     
+           .measure 0     
+               save 1     
+
+
+Notice from spectre.
+    2 warnings suppressed.
+
+Time for parsing: CPU = 4.25 ms, elapsed = 2.26402 ms.
+Time accumulated: CPU = 2.88861 s, elapsed = 2.87691 s.
+Peak resident memory used = 197 Mbytes.
+
+~~~~~~~~~~~~~~~~~~~~~~
+Pre-Simulation Summary
+~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~
+
+*************************************************
+Transient Analysis `tran': time = (0 s -> 999 us)
+*************************************************
+DC simulation time: CPU = 333 us, elapsed = 333.071 us.
+Important parameter values:
+    start = 0 s
+    outputstart = 0 s
+    stop = 999 us
+    step = 999 ns
+    maxstep = 250 ns
+    ic = all
+    useprevic = no
+    skipdc = no
+    reltol = 1e-03
+    abstol(V) = 1 uV
+    abstol(I) = 1 pA
+    temp = 27 C
+    tnom = 27 C
+    tempeffects = all
+    errpreset = moderate
+    method = traponly
+    lteratio = 3.5
+    relref = sigglobal
+    cmin = 0 F
+    gmin = 1 pS
+
+
+Output and IC/nodeset summary:
+                 save   4       (voltage)
+
+......9......8......7......6......5......4......3......2......1......0
+Number of accepted tran steps =             28182
+
+Maximum value achieved for any signal of each quantity: 
+V: V(clk) = 1 V
+I: I(VCLK:p) = 0 A
+If your circuit contains signals of the same quantity that are vastly different
+        in size (such as high voltage circuitry combined with low voltage
+        control circuitry), you should consider specifying global option
+        `bin_relref=yes'.
+
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Post-Transient Simulation Summary
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+   -   To further speed up simulation, consider
+          add ++aps on command line
+   -   Non-default settings that could significantly slow down simulation
+          maxstep = 250 ns, default 19.98 us
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+
+During simulation, the CPU load for active processors is :
+         0 (3.4 %)       1 (1.1 %)       2 (9.5 %)       3 (1.9 %)
+         4 (53.0 %)      5 (3.7 %)       6 (4.5 %)       7 (100.0 %)
+         8 (1.6 %)       9 (1.0 %)      10 (97.4 %)     11 (4.2 %)
+        12 (1.3 %)      13 (100.0 %)    14 (51.8 %)     15 (100.0 %)
+        16 (2.9 %)      17 (3.2 %)      18 (4.2 %)      19 (2.1 %)
+        22 (50.0 %)     23 (100.0 %)    24 (100.0 %)    25 (100.0 %)
+        26 (26.4 %)     27 (4.3 %)      28 (47.2 %)     29 (3.4 %)
+        30 (9.0 %)      31 (2.6 %)      32 (100.0 %)    33 (92.6 %)
+        34 (1.1 %)      35 (4.2 %)      36 (99.5 %)     37 (1.1 %)
+        38 (48.7 %)     40 (3.2 %)      41 (4.2 %)      42 (2.9 %)
+        43 (34.7 %)     44 (100.0 %)    45 (11.4 %)     46 (50.7 %)
+        Total: 1545.5%
+Initial condition solution time: CPU = 380 us, elapsed = 381.947 us.
+Intrinsic tran analysis time:    CPU = 1.87136 s, elapsed = 938.111 ms.
+Total time required for tran analysis `tran': CPU = 1.87226 s, elapsed =
+        939.007 ms, util. = 199%.
+Time accumulated: CPU = 4.80037 s, elapsed = 3.83564 s.
+Peak resident memory used = 197 Mbytes.
+
+Licensing Information:
+Lic Summary:
+[00:16:02.135979] Cdslmd servers:/eda/cadence/license.dat
+[00:16:02.136007] Feature usage summary:
+[00:16:02.136012] Virtuoso_Spectre
+
+
+Aggregate audit (12:16:02 AM, Mon Jun 8, 2026):
+Time used: CPU = 4.8 s, elapsed = 4.8 s, util. = 100%.
+Time spent in licensing: elapsed = 259 ms, percentage of total = 5.39%.
+Peak memory used = 197 Mbytes.
+Simulation started at: 12:15:58 AM, Mon Jun 8, 2026, ended at: 12:16:02 AM, Mon
+        Jun 8, 2026, with elapsed time (wall clock): 4.8 s.
+spectre completes with 0 errors, 5 warnings, and 4 notices.

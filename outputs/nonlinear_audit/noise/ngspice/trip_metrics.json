@@ -1,0 +1,9 @@
+{
+  "v_trip_v": 0.4975951905,
+  "v_ref_expected_v": 0.5,
+  "offset_error_v": -0.0024048094999999936,
+  "offset_error_lsb": -2.4625249279999935,
+  "engine": "ngspice",
+  "port_style": "single_ended",
+  "use_case": "generic"
+}

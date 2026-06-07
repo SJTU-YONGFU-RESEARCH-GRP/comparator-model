@@ -1,0 +1,11 @@
+{
+  "delay": {
+    "t_pd_measured_s": 6.250000000000004e-08,
+    "t_pd_model_s": 5.0100000000000005e-08,
+    "overdrive_v": 0.02,
+    "c_load_f": 1e-13,
+    "engine": "python",
+    "port_style": "single_ended",
+    "use_case": "generic"
+  }
+}

@@ -87,7 +87,15 @@ def _port_style_id(cfg: ComparatorConfig) -> int:
     return 0 if cfg.port_style == PortStyle.DIFFERENTIAL else 1
 
 
-def _comparator_param_block(cfg: ComparatorConfig, imp: ComparatorImpairmentConfig) -> str:
+def _comparator_param_block(
+    cfg: ComparatorConfig,
+    imp: ComparatorImpairmentConfig,
+    *,
+    zero_delay: bool = False,
+) -> str:
+    t_pd_min = 0.0 if zero_delay else imp.t_pd_min_s
+    k_rc = 0.0 if zero_delay else imp.k_rc
+    k_od = 0.0 if zero_delay else imp.k_od
     return f"""
 .param MODE={_mode_id(cfg)}
 .param PORT_STYLE={_port_style_id(cfg)}
@@ -98,9 +106,9 @@ def _comparator_param_block(cfg: ComparatorConfig, imp: ComparatorImpairmentConf
 .param VOL_V={_format_value(cfg.vol_v)}
 .param R_OUT_OHM={_format_value(imp.r_out_ohm)}
 .param C_LOAD_F={_format_value(imp.c_load_f)}
-.param T_PD_MIN={_format_value(imp.t_pd_min_s)}
-.param K_RC={_format_value(imp.k_rc)}
-.param K_OD={_format_value(imp.k_od)}
+.param T_PD_MIN={_format_value(t_pd_min)}
+.param K_RC={_format_value(k_rc)}
+.param K_OD={_format_value(k_od)}
 .param V_OD_MIN={_format_value(imp.v_od_min_v)}
 .param KICKBACK_Q={_format_value(imp.kickback_coulombs)}
 .param CIN_P={_format_value(imp.cin_p_f)}
@@ -116,8 +124,13 @@ def _comparator_param_block(cfg: ComparatorConfig, imp: ComparatorImpairmentConf
 
 
 def _continuous_cfg(cfg: ComparatorConfig) -> ComparatorConfig:
-    """Return a continuous-mode config for native hysteresis/kickback benches."""
+    """Return a continuous-mode config for native kickback benches."""
     return replace(cfg, mode=ComparatorMode.CONTINUOUS)
+
+
+def _hysteresis_render_cfg(cfg: ComparatorConfig) -> ComparatorConfig:
+    """Return continuous-mode config for native hysteresis on stepwise PWL ramps."""
+    return _continuous_cfg(cfg)
 
 
 def _comparator_diff_only_block() -> str:
@@ -133,32 +146,73 @@ Vclk clk 0 PULSE(0 1 0 100p 100p {0.5/FS} {1/FS})
 """.strip()
 
 
-def _comparator_behavioral_block() -> str:
-    return """
+def _grid_sampled_clk_source(
+    fs_hz: float,
+    *,
+    clk_delay_frac: float = 0.0,
+) -> str:
+    """Render a clock; optional delay fraction of ``1/fs_hz`` for grid sampling."""
+    if fs_hz <= 0.0:
+        return "Vclk clk 0 PULSE(0 1 0 100p 100p 0.5e-6 1e-6)"
+    period = 1.0 / fs_hz
+    width = 0.5 * period
+    delay = clk_delay_frac * period
+    return (
+        f"Vclk clk 0 PULSE(0 1 {_format_value(delay)} 100p 100p "
+        f"{_format_value(width)} {_format_value(period)})"
+    )
+
+
+def _comparator_behavioral_block(
+    *,
+    fs_hz: float = 1e6,
+    clk_delay_frac: float = 0.0,
+    instant_output: bool = False,
+) -> str:
+    """Render ngspice behavioral comparator blocks."""
+    clk_source = _grid_sampled_clk_source(fs_hz, clk_delay_frac=clk_delay_frac)
+    if instant_output:
+        output_chain = """
+Bv_out v_out 0 V={ (V(v_out_logic)>0.5) ? VOH_V : VOL_V }
+""".strip()
+    else:
+        output_chain = """
+Rout v_out_logic v_out_mid {R_OUT_OHM}
+Cload v_out_mid 0 {C_LOAD_F}
+Bv_out v_out 0 V={ (V(v_out_mid)>0.5*(VOH_V+VOL_V)) ? VOH_V : VOL_V }
+""".strip()
+    out_logic = """
+Bv_diff_eff v_diff_eff 0 V={
++  V(v_diff) - ((V(v_out_logic,1)>0.5) ? 1 : -1)*HYSTERESIS_V/2
++ }
+Bv_out_logic v_out_logic 0 V={
++  (MODE==0)
++    ? ((V(v_diff_eff)>0) ? 1 : 0)
++    : (
++        (V(clk)>0.5 && V(clk,1)<=0.5)
++          ? ((V(v_diff_eff)>0) ? 1 : ((V(v_diff_eff)<0) ? 0 : (V(v_out_logic,1)>0.5 ? 1 : 0)))
++          : (V(v_out_logic,1)>0.5 ? 1 : 0)
++      )
++ }
+""".strip()
+    return f"""
 * Behavioral comparator front-end (matches veriloga/configurable_comparator.va)
-Bv_diff v_diff 0 V={
+Bv_diff v_diff 0 V={{
 +  (PORT_STYLE==0)
 +    ? (V(vip)-V(vin)-OFFSET_V-THRESHOLD_OFFSET_V)
 +    : (V(vip)-VREF_V-OFFSET_V-THRESHOLD_OFFSET_V)
-+ }
-Bv_diff_eff v_diff_eff 0 V={
-+  V(v_diff) - ((V(v_out_logic)>0.5) ? 1 : -1)*HYSTERESIS_V/2
-+ }
-Bv_out_logic v_out_logic 0 V={
-+  (V(v_diff_eff)>0) ? 1 : 0
-+ }
-Rout v_out_logic v_out_mid R_OUT_OHM
-Cload v_out_mid 0 C_LOAD_F
-Bv_out v_out 0 V={ (V(v_out_mid)>0.5*(VOH_V+VOL_V)) ? VOH_V : VOL_V }
-Vclk clk 0 PULSE(0 1 0 100p 100p {0.5/FS} {1/FS})
++ }}
+{out_logic}
+{output_chain}
+{clk_source}
 """.strip()
 
 
 def _comparator_kickback_attachments() -> str:
     """Extra elements for kickback benches (soft input nodes required)."""
     return """
-Cinp vip 0 {{CIN_P}}
-Cinn vin 0 {{CIN_N}}
+Cinp vip 0 {CIN_P}
+Cinn vin 0 {CIN_N}
 Bkick_p vip 0 I={
 +  (abs(KICKBACK_Q)>0 && CIN_P>0)
 +    ? (-KICKBACK_Q/CIN_P) * (
@@ -186,6 +240,98 @@ def _render_pwl_source(
 ) -> str:
     points = [f"+ {t:.12e} {v:.12e}" for t, v in zip(time, values)]
     return f"{name} {node} 0 PWL(\n" + "\n".join(points) + "\n+ )"
+
+
+def _stepwise_pwl_pairs(
+    time: NDArray[np.float64],
+    values: NDArray[np.float64],
+) -> tuple[NDArray[np.float64], NDArray[np.float64]]:
+    """Return PWL breakpoints holding ``values[i]`` constant over ``[time[i], time[i+1])``."""
+    eps = 1e-15
+    t_out: list[float] = []
+    v_out: list[float] = []
+    for idx, (t_val, v_val) in enumerate(zip(time, values)):
+        t_out.append(float(t_val))
+        v_out.append(float(v_val))
+        if idx + 1 < len(time):
+            t_hold = float(time[idx + 1]) - eps
+            if t_hold > t_val:
+                t_out.append(t_hold)
+                v_out.append(float(v_val))
+    return (
+        np.asarray(t_out, dtype=np.float64),
+        np.asarray(v_out, dtype=np.float64),
+    )
+
+
+def _render_stepwise_pwl_source(
+    name: str,
+    node: str,
+    time: NDArray[np.float64],
+    values: NDArray[np.float64],
+) -> str:
+    t_pairs, v_pairs = _stepwise_pwl_pairs(time, values)
+    return _render_pwl_source(name, node, t_pairs, v_pairs)
+
+
+def ngspice_needs_finalize(
+    cfg: ComparatorConfig,
+    imp: ComparatorImpairmentConfig,
+    *,
+    netlist_stem: str,
+) -> bool:
+    """Return True when ngspice waveforms need Python decision replay.
+
+    Hysteresis uses native ``v_diff`` export plus Python replay (ngspice B-sources
+    cannot match VA ``@(cross)``/clocked sampling on long ramps). Kickback uses
+    native behavioral charge injection when ``kickback_coulombs`` is non-zero.
+    """
+    if netlist_stem == "kickback_step" and imp.kickback_coulombs != 0.0:
+        return False
+    if netlist_stem == "hysteresis_sweep":
+        return True
+    return _needs_python_finalize(cfg, imp, netlist_stem=netlist_stem)
+
+
+def _resample_waveform_uniform(
+    waveform: dict[str, NDArray[np.float64]],
+    fs_hz: float,
+) -> dict[str, NDArray[np.float64]]:
+    """Resample exported SPICE columns onto a uniform ``1/fs`` grid."""
+    if fs_hz <= 0.0 or len(waveform.get("time", [])) <= 1:
+        return waveform
+    time_src = waveform["time"]
+    dt_nom = 1.0 / fs_hz
+    t_end = float(time_src[-1])
+    time_uniform = np.arange(0.0, t_end + 0.5 * dt_nom, dt_nom, dtype=np.float64)
+    resampled: dict[str, NDArray[np.float64]] = {"time": time_uniform}
+    for key in ("vip", "vin", "clk", "v_out", "v_diff"):
+        if key in waveform:
+            resampled[key] = np.interp(time_uniform, time_src, waveform[key])
+    return resampled
+
+
+def _resample_native_bench_waveform(
+    waveform: dict[str, NDArray[np.float64]],
+    fs_hz: float,
+) -> dict[str, NDArray[np.float64]]:
+    """Resample native benches; hold digital ``v_out`` at grid edges (no interp smear)."""
+    if fs_hz <= 0.0 or len(waveform.get("time", [])) <= 1:
+        return waveform
+    time_src = waveform["time"]
+    dt_nom = 1.0 / fs_hz
+    t_end = float(time_src[-1])
+    time_uniform = np.arange(0.0, t_end + 0.5 * dt_nom, dt_nom, dtype=np.float64)
+    resampled: dict[str, NDArray[np.float64]] = {"time": time_uniform}
+    for key in ("vip", "vin", "clk", "v_diff"):
+        if key in waveform:
+            resampled[key] = np.interp(time_uniform, time_src, waveform[key])
+    if "v_out" in waveform:
+        src = waveform["v_out"]
+        idx = np.searchsorted(time_src, time_uniform, side="right") - 1
+        idx = np.clip(idx, 0, len(src) - 1)
+        resampled["v_out"] = src[idx].astype(np.float64)
+    return resampled
 
 
 def _needs_python_finalize(
@@ -229,7 +375,6 @@ def _finalize_comparator_waveform(
     if clk is None:
         clk = clock_pulse_waveform(time, cfg.fs_hz)
 
-    rng = np.random.default_rng(imp.noise_seed)
     state = ComparatorState(prev_v_out=cfg.vol_v)
     v_out = np.full(len(time), cfg.vol_v, dtype=np.float64)
     v_diff_arr = np.zeros(len(time), dtype=np.float64)
@@ -251,7 +396,6 @@ def _finalize_comparator_waveform(
             imp,
             state,
             clk_rising=clk_rising,
-            rng=rng,
         )
         if result.decided:
             v_diff_arr[idx] = result.v_diff_eff
@@ -308,11 +452,11 @@ def render_trip_sweep_netlist(
     vin = np.full(num_points, cfg.vref_v, dtype=np.float64)
     vip_source = _render_pwl_source("Vvip", "vip", time, vip)
     vin_source = _render_pwl_source("Vvin", "vin", time, vin)
-    stop_before_finalize = _needs_python_finalize(cfg, imp, netlist_stem="trip_sweep")
+    stop_before_finalize = ngspice_needs_finalize(cfg, imp, netlist_stem="trip_sweep")
     comparator_block = (
         _comparator_diff_only_block()
         if stop_before_finalize
-        else _comparator_behavioral_block()
+        else _comparator_behavioral_block(fs_hz=cfg.fs_hz)
     )
     wrdata_signals = (
         "v(vip) v(vin) v(clk) v(v_diff)"
@@ -363,11 +507,11 @@ def render_delay_step_netlist(
     vin = np.full(len(time), cfg.vref_v, dtype=np.float64)
     vip_source = _render_pwl_source("Vvip", "vip", time, vip)
     vin_source = _render_pwl_source("Vvin", "vin", time, vin)
-    stop_before_finalize = _needs_python_finalize(cfg, imp, netlist_stem="delay_step")
+    stop_before_finalize = ngspice_needs_finalize(cfg, imp, netlist_stem="delay_step")
     comparator_block = (
         _comparator_diff_only_block()
         if stop_before_finalize
-        else _comparator_behavioral_block()
+        else _comparator_behavioral_block(fs_hz=cfg.fs_hz)
     )
     wrdata_signals = (
         "v(vip) v(vin) v(clk) v(v_diff)"
@@ -404,9 +548,9 @@ def render_hysteresis_sweep_netlist(
     *,
     bench: BenchSweepConfig | None = None,
 ) -> str:
-    """Render the ngspice hysteresis up/down sweep netlist (continuous mode)."""
+    """Render the ngspice hysteresis up/down sweep netlist (native v_diff export)."""
     sweep = bench or BenchSweepConfig()
-    hyst_cfg = _continuous_cfg(cfg)
+    hyst_cfg = _hysteresis_render_cfg(cfg)
     vref = hyst_cfg.effective_vref_v()
     num_points = sweep.vip_points
     dt = 1.0 / hyst_cfg.fs_hz
@@ -418,11 +562,11 @@ def render_hysteresis_sweep_netlist(
     vip = np.concatenate([vip_up, vip_dn])
     vin = np.full(len(time), hyst_cfg.vref_v, dtype=np.float64)
     t_stop = (2 * num_points - 1) * dt
-    vip_source = _render_pwl_source("Vvip", "vip", time, vip)
+    vip_source = _render_stepwise_pwl_source("Vvip", "vip", time, vip)
     vin_source = _render_pwl_source("Vvin", "vin", time, vin)
 
     return f"""
-* Hysteresis up/down sweep (ngspice behavioral, continuous mode)
+* Hysteresis up/down sweep (ngspice v_diff export + Python replay)
 {_comparator_param_block(hyst_cfg, imp)}
 .param VIP_SPAN={_format_value(sweep.vip_span_v)}
 .param VIP_POINTS={num_points}
@@ -441,6 +585,7 @@ wrdata $wrdata v(vip) v(vin) v(clk) v(v_diff)
 .endc
 .end
 """.strip()
+
 
 
 def render_kickback_step_netlist(
@@ -463,35 +608,41 @@ def render_kickback_step_netlist(
         vip_hi = vip_near_trip_v
     vip_lo = vip_hi - 2e-6
     dt = 1.0 / kb_cfg.fs_hz
-    t_step = dt
+    t_hold = 2.0 * dt
+    t_step = t_hold
     t_stop = 4.0 * dt
-    time = np.array([0.0, t_step, t_stop], dtype=np.float64)
-    vip_stim = np.array([vip_hi, vip_lo, vip_lo], dtype=np.float64)
+    time = np.array([0.0, t_hold, t_step, t_stop], dtype=np.float64)
+    vip_stim = np.array([vip_hi, vip_hi, vip_lo, vip_lo], dtype=np.float64)
     vin = np.full_like(time, kb_cfg.vref_v)
-    vip_source = _render_pwl_source("Vvip", "vip", time, vip_stim)
+    vip_stim_source = _render_pwl_source("Vvip_stim", "vip_stim", time, vip_stim)
     vin_source = _render_pwl_source("Vvin", "vin", time, vin)
 
     return f"""
-* Kickback toggle bench (ngspice diff export + Python replay)
+* Kickback toggle bench (ngspice behavioral, soft input + charge)
 {_comparator_param_block(kb_cfg, imp)}
+.param RIN_KB=1e6
 .param VIP_HI={_format_value(vip_hi)}
 .param VIP_LO={_format_value(vip_lo)}
 .param T_STEP={t_step}
 .param DT={dt}
 .param TSTOP={t_stop}
 
-.options delmax={dt / 20.0:.12e} maxstep={dt / 20.0:.12e}
-{vip_source}
+.options cshunt=1e-12 delmax={dt / 20.0:.12e} maxstep={dt / 20.0:.12e}
+.ic V(vip)={{VIP_HI}} V(v_out_logic)=1 V(v_out)={{VOH_V}}
+{vip_stim_source}
+Rin_kb vip_stim vip {{RIN_KB}}
 {vin_source}
-{_comparator_diff_only_block()}
+{_comparator_behavioral_block(fs_hz=kb_cfg.fs_hz, instant_output=True)}
+{_comparator_kickback_attachments()}
 
 .control
-tran {dt / 20.0:.12e} {t_stop:.12e}
+tran {dt / 20.0:.12e} {t_stop:.12e} UIC
 set wr_singlescale
-wrdata $wrdata v(vip) v(vin) v(clk) v(v_diff)
+wrdata $wrdata v(vip) v(vin) v(clk) v(v_out)
 .endc
 .end
 """.strip()
+
 
 
 def _substitute_run_paths(netlist: str, wrdata_path: Path) -> str:
@@ -530,37 +681,42 @@ def run_ngspice_netlist(
     with log_path.open("w", encoding="utf-8") as log_file:
         log_file.write("\n".join(header))
         log_file.flush()
-        subprocess.run(
+        result = subprocess.run(
             cmd,
-            check=True,
             cwd=netlist_path.parent,
             stdout=log_file,
             stderr=subprocess.STDOUT,
             text=True,
         )
+    if not wrdata_path.is_file() or wrdata_path.stat().st_size == 0:
+        msg = (
+            f"ngspice produced no wrdata output (exit {result.returncode}): "
+            f"{netlist_path.name}"
+        )
+        raise RuntimeError(msg)
 
     stem = netlist_path.stem
-    finalize = (
-        _needs_python_finalize(cfg, imp, netlist_stem=stem)
-        or stem in {"hysteresis_sweep", "kickback_step"}
-    )
+    finalize = ngspice_needs_finalize(cfg, imp, netlist_stem=stem)
     analog_signal = "v_diff" if finalize else "v_out"
     waveform = read_waveform_wrdata(wrdata_path, analog_signal=analog_signal)
     if finalize:
-        if stem in {"hysteresis_sweep", "kickback_step"}:
+        if stem in {"trip_sweep", "hysteresis_sweep"}:
             policy = CapturePolicy.STATIC_RAMP
-            finalize_cfg = _continuous_cfg(cfg)
-        elif stem == "trip_sweep":
-            policy = CapturePolicy.STATIC_RAMP
-            finalize_cfg = cfg
+            finalize_cfg = _continuous_cfg(cfg) if stem == "hysteresis_sweep" else cfg
         else:
             policy = CapturePolicy.CLOCK_EDGES
             finalize_cfg = cfg
         waveform = _finalize_comparator_waveform(
             waveform, finalize_cfg, imp, capture_policy=policy
         )
-    elif "v_out" not in waveform:
-        waveform["v_out"] = waveform.pop(analog_signal, np.zeros_like(waveform["time"]))
+    else:
+        resample_cfg = _continuous_cfg(cfg) if stem == "kickback_step" else cfg
+        if stem in {"hysteresis_sweep", "kickback_step"}:
+            waveform = _resample_native_bench_waveform(waveform, resample_cfg.fs_hz)
+        else:
+            waveform = _resample_waveform_uniform(waveform, resample_cfg.fs_hz)
+        if "v_out" not in waveform:
+            waveform["v_out"] = waveform.pop(analog_signal, np.zeros_like(waveform["time"]))
     write_waveform_csv(csv_path, waveform)
     _write_behavioral_snapshot(netlist_path.parent)
     return NgspiceRunResult(

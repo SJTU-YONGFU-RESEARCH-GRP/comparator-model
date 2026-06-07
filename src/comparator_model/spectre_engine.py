@@ -21,7 +21,10 @@ from comparator_model.config import (
     PortStyle,
 )
 from comparator_model.io import package_root, read_waveform_csv, write_waveform_csv
-from comparator_model.ngspice_engine import _finalize_comparator_waveform
+from comparator_model.ngspice_engine import (
+    _finalize_comparator_waveform,
+    _needs_python_finalize,
+)
 
 
 class SpectreNotFoundError(RuntimeError):
@@ -51,11 +54,78 @@ _HYST_VVIP_SOURCE = re.compile(
     r"VVIP \(vip 0\) vsource type=pwl \\\n\s*wave=\[[^\]]+\]",
     re.DOTALL,
 )
+_VCLK_SOURCE = re.compile(
+    r"VCLK \(clk 0\) vsource type=pulse \\\n\s*val0=[^\n]+",
+    re.DOTALL,
+)
 
 
 def _continuous_cfg(cfg: ComparatorConfig) -> ComparatorConfig:
-    """Return a continuous-mode config for native hysteresis/kickback benches."""
+    """Return a continuous-mode config for native kickback benches."""
     return replace(cfg, mode=ComparatorMode.CONTINUOUS)
+
+
+def _hysteresis_render_cfg(cfg: ComparatorConfig) -> ComparatorConfig:
+    """Return clocked-mode config for native hysteresis on stepwise PWL ramps.
+
+    Clocked sampling at ``fs`` avoids continuous-mode chatter; stepwise vip PWL
+    holds each sample constant over one clock period (matches Python grid).
+    """
+    return replace(cfg, mode=ComparatorMode.CLOCKED)
+
+
+def spectre_needs_finalize(
+    cfg: ComparatorConfig,
+    imp: ComparatorImpairmentConfig,
+    *,
+    netlist_stem: str,
+) -> bool:
+    """Return True when Spectre waveforms need Python decision replay.
+
+    Hysteresis and kickback benches always use native Verilog-A ``v_out``.
+    Trip and delay use native VA when continuous with no noise, hysteresis, or kickback.
+    """
+    if netlist_stem in {"kickback_step", "hysteresis_sweep"}:
+        return False
+    return _needs_python_finalize(cfg, imp, netlist_stem=netlist_stem)
+
+
+def _resample_waveform_uniform(
+    waveform: dict[str, NDArray[np.float64]],
+    fs_hz: float,
+) -> dict[str, NDArray[np.float64]]:
+    """Resample exported SPICE columns onto a uniform ``1/fs`` grid."""
+    if fs_hz <= 0.0 or len(waveform.get("time", [])) <= 1:
+        return waveform
+    time_src = waveform["time"]
+    dt_nom = 1.0 / fs_hz
+    t_end = float(time_src[-1])
+    time_uniform = np.arange(0.0, t_end + 0.5 * dt_nom, dt_nom, dtype=np.float64)
+    resampled: dict[str, NDArray[np.float64]] = {"time": time_uniform}
+    for key in ("vip", "vin", "clk", "v_out", "v_diff"):
+        if key in waveform:
+            resampled[key] = np.interp(time_uniform, time_src, waveform[key])
+    return resampled
+
+
+def _stepwise_pwl_pairs(
+    time: NDArray[np.float64],
+    values: NDArray[np.float64],
+) -> str:
+    """Return stepwise PWL wave pairs holding ``values`` constant per interval.
+
+    Each segment ``[time[i], time[i+1])`` stays at ``values[i]`` so clocked
+    comparators sample the same vip as the Python discrete grid.
+    """
+    eps = 1e-15
+    pairs: list[str] = []
+    for idx, (t_val, v_val) in enumerate(zip(time, values)):
+        pairs.append(f"{t_val:.12e} {v_val:.12e}")
+        if idx + 1 < len(time):
+            t_hold = float(time[idx + 1]) - eps
+            if t_hold > t_val:
+                pairs.append(f"{t_hold:.12e} {v_val:.12e}")
+    return " ".join(pairs)
 
 
 def _render_trip_vip_pwl_source(
@@ -76,7 +146,7 @@ def _render_hysteresis_vip_pwl_source(
     cfg: ComparatorConfig,
     sweep: BenchSweepConfig,
 ) -> str:
-    """Render up-then-down vip PWL matching ngspice/Python hysteresis sweep."""
+    """Render stepwise up-then-down vip PWL matching ngspice/Python hysteresis."""
     vref = cfg.effective_vref_v()
     num_points = sweep.vip_points
     dt = 1.0 / cfg.fs_hz
@@ -86,8 +156,19 @@ def _render_hysteresis_vip_pwl_source(
     time_dn = np.arange(num_points, 2 * num_points, dtype=np.float64) * dt
     time = np.concatenate([time_up, time_dn])
     vip = np.concatenate([vip_up, vip_dn])
-    pairs = " ".join(f"{t:.12e} {v:.12e}" for t, v in zip(time, vip))
+    pairs = _stepwise_pwl_pairs(time, vip)
     return f"VVIP (vip 0) vsource type=pwl wave=[{pairs}]"
+
+
+def _render_grid_sampled_clk_source(fs_hz: float) -> str:
+    """Render a clock with delayed edges so PWL vip settles before each sample."""
+    dt = 1.0 / fs_hz
+    clk_delay = dt * 0.01
+    return (
+        "VCLK (clk 0) vsource type=pulse "
+        f"val0=0 val1=1 delay={clk_delay:.12e} rise=100p fall=100p "
+        f"width={0.5 * dt:.12e} period={dt:.12e}"
+    )
 
 
 def find_spectre_executable() -> str:
@@ -231,8 +312,12 @@ def render_spectre_netlist(
 ) -> str:
     """Render a Spectre testbench with comparator settings."""
     sweep = bench or BenchSweepConfig()
-    native_bench = template_path.stem == "kickback_step"
-    render_cfg = _continuous_cfg(cfg) if native_bench else cfg
+    if template_path.stem == "kickback_step":
+        render_cfg = _continuous_cfg(cfg)
+    elif template_path.stem == "hysteresis_sweep":
+        render_cfg = _hysteresis_render_cfg(cfg)
+    else:
+        render_cfg = cfg
     vref = render_cfg.effective_vref_v()
     overrides: dict[str, str] = {
         "mode": _spectre_parameter_value("mode", _mode_id(render_cfg)),
@@ -277,6 +362,10 @@ def render_spectre_netlist(
             "t_stop",
             (2 * sweep.vip_points - 1) / cfg.fs_hz,
         )
+        # Static hysteresis width uses instant v_out (matches Python simulate_hysteresis_sweep).
+        overrides["t_pd_min"] = _spectre_parameter_value("t_pd_min", 0.0)
+        overrides["k_rc"] = _spectre_parameter_value("k_rc", 0.0)
+        overrides["k_od"] = _spectre_parameter_value("k_od", 0.0)
     elif template_path.stem == "kickback_step":
         if vip_near_trip_v is None:
             vip_hi = (
@@ -313,6 +402,10 @@ def render_spectre_netlist(
     elif template_path.stem == "hysteresis_sweep":
         text = _HYST_VVIP_SOURCE.sub(
             _render_hysteresis_vip_pwl_source(render_cfg, sweep),
+            text,
+        )
+        text = _VCLK_SOURCE.sub(
+            _render_grid_sampled_clk_source(render_cfg.fs_hz),
             text,
         )
     if repo_root is not None:
@@ -407,28 +500,20 @@ def run_spectre_testbench(
     if "time" not in waveform and "TIME" in waveform:
         waveform["time"] = waveform.pop("TIME")
     waveform = _normalize_waveform_keys(waveform)
-    if scs_path.stem in {"trip_sweep", "delay_step", "hysteresis_sweep"}:
-        if scs_path.stem in {"trip_sweep", "hysteresis_sweep"}:
+    stem = scs_path.stem
+    if spectre_needs_finalize(cfg, imp, netlist_stem=stem):
+        if stem in {"trip_sweep", "hysteresis_sweep"}:
             policy = CapturePolicy.STATIC_RAMP
-            finalize_cfg = (
-                _continuous_cfg(cfg) if scs_path.stem == "hysteresis_sweep" else cfg
-            )
+            finalize_cfg = _continuous_cfg(cfg) if stem == "hysteresis_sweep" else cfg
         else:
             policy = CapturePolicy.CLOCK_EDGES
             finalize_cfg = cfg
         waveform = _finalize_comparator_waveform(
             waveform, finalize_cfg, imp, capture_policy=policy
         )
-    elif scs_path.stem == "kickback_step":
-        resample_cfg = _continuous_cfg(cfg)
-        if resample_cfg.fs_hz > 0.0 and len(waveform.get("time", [])) > 1:
-            dt_nom = 1.0 / resample_cfg.fs_hz
-            t_end = float(waveform["time"][-1])
-            time_uniform = np.arange(0.0, t_end + 0.5 * dt_nom, dt_nom, dtype=np.float64)
-            for key in ("vip", "vin", "clk", "v_out"):
-                if key in waveform:
-                    waveform[key] = np.interp(time_uniform, waveform["time"], waveform[key])
-            waveform["time"] = time_uniform
+    else:
+        resample_cfg = _continuous_cfg(cfg) if stem == "kickback_step" else cfg
+        waveform = _resample_waveform_uniform(waveform, resample_cfg.fs_hz)
     write_waveform_csv(output_csv, waveform)
     return SpectreRunResult(
         netlist_path=run_scs_path.resolve(),

@@ -1,8 +1,8 @@
 # ngspice simulation log: trip_sweep.cir
-Generated: 2026-06-07 03:07:16 UTC
+Generated: 2026-06-07 17:25:10 UTC
 Engine: ngspice behavioral netlist (reference: configurable_comparator.va)
-Netlist: /home/yongfu/proj/circuit-model/comparator-model/outputs/ngspice/ngspice/trip_sweep.cir
-Command: /usr/local/bin/ngspice -b /home/yongfu/proj/circuit-model/comparator-model/outputs/ngspice/ngspice/trip_sweep.cir
+Netlist: /home/yongfu/proj/circuit-calibration/comparator-calibration/model/comparator-model/outputs/ngspice/ngspice/trip_sweep.cir
+Command: /usr/local/bin/ngspice -b /home/yongfu/proj/circuit-calibration/comparator-calibration/model/comparator-model/outputs/ngspice/ngspice/trip_sweep.cir
 
 Note: No compatibility mode selected!
 
@@ -27,6 +27,6 @@ vclk#branch                                  0
 vvin#branch                                  0
 vvip#branch                                  0
 
- Reference value :  3.35500e-04
+ Reference value :  3.17000e-04
 No. of Data Rows : 18781
 Note: Simulation executed from .control section 

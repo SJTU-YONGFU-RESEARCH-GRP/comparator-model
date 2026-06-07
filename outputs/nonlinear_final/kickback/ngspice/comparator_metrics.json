@@ -1,0 +1,13 @@
+{
+  "kickback": {
+    "delta_vip_v": -0.09999999999999999,
+    "delta_vin_v": 0.09999999999999999,
+    "v_diff_before_v": 1.0000000000287557e-06,
+    "decision": -1,
+    "prev_decision": 1,
+    "kickback_coulombs": 1e-14,
+    "engine": "ngspice",
+    "port_style": "single_ended",
+    "use_case": "generic"
+  }
+}

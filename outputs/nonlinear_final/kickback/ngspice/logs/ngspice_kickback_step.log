@@ -1,0 +1,32 @@
+# ngspice simulation log: kickback_step.cir
+Generated: 2026-06-07 16:59:08 UTC
+Engine: ngspice behavioral netlist (reference: configurable_comparator.va)
+Netlist: /home/yongfu/proj/circuit-calibration/comparator-calibration/model/comparator-model/outputs/nonlinear_final/kickback/ngspice/ngspice/kickback_step.cir
+Command: /usr/local/bin/ngspice -b /home/yongfu/proj/circuit-calibration/comparator-calibration/model/comparator-model/outputs/nonlinear_final/kickback/ngspice/ngspice/kickback_step.cir
+
+Note: No compatibility mode selected!
+
+
+Circuit: * kickback toggle bench (ngspice diff export + python replay)
+
+Doing analysis at TEMP = 27.000000 and TNOM = 27.000000
+
+Using SPARSE 1.3 as Direct Linear Solver
+
+Initial Transient Solution
+--------------------------
+
+Node                                   Voltage
+----                                   -------
+vip                                   0.500001
+vin                                        0.5
+v_diff                                   1e-06
+clk                                          0
+bv_diff#branch                               0
+vclk#branch                                  0
+vvin#branch                                  0
+vvip#branch                                  0
+
+
+No. of Data Rows : 213
+Note: Simulation executed from .control section 

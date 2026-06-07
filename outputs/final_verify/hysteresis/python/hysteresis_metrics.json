@@ -1,0 +1,9 @@
+{
+  "v_trip_up_v": 0.49599198396793587,
+  "v_trip_dn_v": 0.5040080160320641,
+  "hysteresis_measured_v": 0.008016032064128265,
+  "hysteresis_config_v": 0.008,
+  "engine": "python",
+  "port_style": "single_ended",
+  "use_case": "generic"
+}

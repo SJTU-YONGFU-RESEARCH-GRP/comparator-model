@@ -1,0 +1,199 @@
+# Spectre simulation log: trip_sweep.scs
+Generated: 2026-06-07 16:59:13 UTC
+Spectre run directory: /home/yongfu/proj/circuit-calibration/comparator-calibration/model/comparator-model/outputs/nonlinear_final/noise/spectre/logs
+Command: /eda/cadence/SPECTRE241/tools/bin/spectre /home/yongfu/proj/circuit-calibration/comparator-calibration/model/comparator-model/outputs/nonlinear_final/noise/spectre/logs/netlists/trip_sweep.scs -format nutascii -raw /home/yongfu/proj/circuit-calibration/comparator-calibration/model/comparator-model/outputs/nonlinear_final/noise/spectre/logs/trip_sweep.nutascii
+Raw output: /home/yongfu/proj/circuit-calibration/comparator-calibration/model/comparator-model/outputs/nonlinear_final/noise/spectre/logs/trip_sweep.nutascii
+
+Spectre (R) Circuit Simulator
+Version 24.1.0.167.isr2 64bit -- 28 Nov 2024
+Copyright (C) 1989-2024 Cadence Design Systems, Inc. All rights reserved
+        worldwide. Cadence and Spectre are registered trademarks of Cadence
+        Design Systems, Inc. All others are the property of their respective
+        holders.
+
+Includes RSA BSAFE(R) Cryptographic or Security Protocol Software from RSA
+        Security, Inc.
+
+User: yongfu   Host: river   HostID: 7F0100   PID: 131401
+Memory  available: 291.8253 GB  physical: 405.0724 GB
+Linux   : Red Hat Enterprise Linux release 9.7 (Plow)
+CPU Type: Intel(R) Xeon(R) CPU E5-2678 v3 @ 2.50GHz
+        Socket: Processors [Frequency] (Hyperthreaded Processor)
+        0:       0 [2801.3] ( 24 ),  1 [3300.0] ( 25 ),  2 [2799.7] ( 26 )
+                 3 [2799.7] ( 27 ),  4 [2799.7] ( 28 ),  5 [2799.7] ( 29 )
+                 6 [2798.1] ( 30 ),  7 [3300.0] ( 31 ),  8 [2802.0] ( 32 )
+                 9 [2801.8] ( 33 ), 10 [2799.3] ( 34 ), 11 [2802.0] ( 35 )
+        1:      12 [2899.7] ( 36 ), 13 [2900.1] ( 37 ), 14 [2901.2] ( 38 )
+                15 [2899.8] ( 39 ), 16 [2899.7] ( 40 ), 17 [2899.7] ( 41 )
+                18 [2899.7] ( 42 ), 19 [2899.7] ( 43 ), 20 [2899.7] ( 44 )
+                21 [2899.7] ( 45 ), 22 [2899.7] ( 46 ), 23 [2899.6] ( 47 )
+        
+System load averages (1min, 5min, 15min) : 49.1 %, 47.2 %, 45.4 %
+Hyperthreading is enabled
+
+
+Simulating
+        `/home/yongfu/proj/circuit-calibration/comparator-calibration/model/comparator-model/outputs/nonlinear_final/noise/spectre/logs/netlists/trip_sweep.scs'
+        on river at 12:59:13 AM, Mon Jun 8, 2026 (process id: 131401).
+Current working directory:
+        /home/yongfu/proj/circuit-calibration/comparator-calibration/model/comparator-model/outputs/nonlinear_final/noise/spectre/logs
+Command line:
+    /eda/cadence/SPECTRE241/tools/bin/spectre -64  \
+        /home/yongfu/proj/circuit-calibration/comparator-calibration/model/comparator-model/outputs/nonlinear_final/noise/spectre/logs/netlists/trip_sweep.scs
+        \
+        -format nutascii -raw  \
+       
+        /home/yongfu/proj/circuit-calibration/comparator-calibration/model/comparator-model/outputs/nonlinear_final/noise/spectre/logs/trip_sweep.nutascii
+Licensing Information:
+[00:59:13.080273] Configured Lic search path (24.01-s002):
+        /eda/cadence/license.dat
+
+Licensing Information:
+[00:59:14.012602] Periodic Lic check successful
+
+Reading file: 
+        /home/yongfu/proj/circuit-calibration/comparator-calibration/model/comparator-model/outputs/nonlinear_final/noise/spectre/logs/netlists/trip_sweep.scs
+Reading file: 
+        /eda/cadence/SPECTRE241/tools.lnx86/spectre/etc/configs/spectre.cfg
+Reading file: 
+        /home/yongfu/proj/circuit-calibration/comparator-calibration/model/comparator-model/outputs/nonlinear_final/noise/spectre/logs/netlists/configurable_comparator.va
+Reading file: 
+        /eda/cadence/SPECTRE241/tools.lnx86/spectre/etc/ahdl/constants.vams
+Reading file: 
+        /eda/cadence/SPECTRE241/tools.lnx86/spectre/etc/ahdl/disciplines.vams
+Time for NDB Parsing: CPU = 207.661 ms, elapsed = 407.544 ms.
+Time accumulated: CPU = 323.968 ms, elapsed = 407.547 ms.
+Peak resident memory used = 193 Mbytes.
+
+Existing shared object for module configurable_comparator_c0_0_c1_0 is up to
+        date.
+Installed compiled interface for configurable_comparator_c0_0_c1_0.
+Time for Elaboration: CPU = 77.687 ms, elapsed = 55.3839 ms.
+Time accumulated: CPU = 401.789 ms, elapsed = 463.063 ms.
+Peak resident memory used = 203 Mbytes.
+
+
+Time for EDB Visiting: CPU = 1.633 ms, elapsed = 639.2 us.
+Time accumulated: CPU = 403.571 ms, elapsed = 463.848 ms.
+Peak resident memory used = 204 Mbytes.
+
+
+Notice from spectre during topology check.
+    Only one connection to node `v_out'.
+
+
+Netlist title:
+        // Trip / offset sweep for configurable_comparator (Cadence Spectre).
+
+
+Global user options:
+
+Scoped user options:
+
+Circuit inventory:
+              nodes 4
+            vsource 3     
+configurable_comparator 1     
+
+Analysis and control statement inventory:
+               tran 1     
+
+Output statements:
+             .probe 0     
+           .measure 0     
+               save 1     
+
+Time for parsing: CPU = 3.593 ms, elapsed = 1.61886 ms.
+Time accumulated: CPU = 407.249 ms, elapsed = 465.551 ms.
+Peak resident memory used = 207 Mbytes.
+
+~~~~~~~~~~~~~~~~~~~~~~
+Pre-Simulation Summary
+~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~
+
+*************************************************
+Transient Analysis `tran': time = (0 s -> 500 us)
+*************************************************
+DC simulation time: CPU = 1.356 ms, elapsed = 368.118 us.
+Important parameter values:
+    start = 0 s
+    outputstart = 0 s
+    stop = 500 us
+    step = 500 ns
+    maxstep = 250 ns
+    ic = all
+    useprevic = no
+    skipdc = no
+    reltol = 1e-03
+    abstol(V) = 1 uV
+    abstol(I) = 1 pA
+    temp = 27 C
+    tnom = 27 C
+    tempeffects = all
+    errpreset = moderate
+    method = traponly
+    lteratio = 3.5
+    relref = sigglobal
+    cmin = 0 F
+    gmin = 1 pS
+
+
+Output and IC/nodeset summary:
+                 save   4       (voltage)
+
+......9......8......7......6......5......4......3......2......1......0
+Number of accepted tran steps =             14046
+
+Maximum value achieved for any signal of each quantity: 
+V: V(clk) = 1 V
+I: I(VCLK:p) = 0 A
+If your circuit contains signals of the same quantity that are vastly different
+        in size (such as high voltage circuitry combined with low voltage
+        control circuitry), you should consider specifying global option
+        `bin_relref=yes'.
+
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Post-Transient Simulation Summary
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+   -   To further speed up simulation, consider
+          add ++aps on command line
+   -   Non-default settings that could significantly slow down simulation
+          maxstep = 250 ns, default 10 us
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+
+During simulation, the CPU load for active processors is :
+         0 (5.0 %)       1 (48.5 %)      2 (24.5 %)      3 (86.0 %)
+         4 (63.3 %)      5 (59.2 %)      6 (8.1 %)       8 (20.4 %)
+         9 (17.0 %)     10 (75.0 %)     12 (100.0 %)    13 (73.5 %)
+        14 (55.1 %)     15 (5.1 %)      16 (100.0 %)    17 (100.0 %)
+        18 (100.0 %)    19 (100.0 %)    20 (35.4 %)     21 (83.7 %)
+        22 (30.6 %)     24 (100.0 %)    25 (52.0 %)     26 (81.4 %)
+        27 (8.2 %)      28 (41.8 %)     29 (41.8 %)     30 (100.0 %)
+        31 (100.0 %)    32 (13.1 %)     33 (97.0 %)     34 (7.1 %)
+        35 (100.0 %)    36 (5.1 %)      37 (3.0 %)      38 (46.0 %)
+        39 (100.0 %)    42 (5.1 %)      44 (6.1 %)      45 (28.9 %)
+        46 (50.5 %)     47 (96.0 %)     
+        Total: 2273.2%
+Initial condition solution time: CPU = 1.405 ms, elapsed = 417.948 us.
+Intrinsic tran analysis time:    CPU = 1.09317 s, elapsed = 548.627 ms.
+Total time required for tran analysis `tran': CPU = 1.09508 s, elapsed =
+        549.545 ms, util. = 199%.
+Time accumulated: CPU = 1.52847 s, elapsed = 1.02834 s.
+Peak resident memory used = 211 Mbytes.
+
+Licensing Information:
+Lic Summary:
+[00:59:14.174345] Cdslmd servers:/eda/cadence/license.dat
+[00:59:14.698660] Feature usage summary:
+[00:59:14.698660] Virtuoso_Spectre
+
+
+Aggregate audit (12:59:14 AM, Mon Jun 8, 2026):
+Time used: CPU = 1.53 s, elapsed = 1.53 s, util. = 100%.
+Time spent in licensing: elapsed = 262 ms, percentage of total = 17.1%.
+Peak memory used = 211 Mbytes.
+Simulation started at: 12:59:13 AM, Mon Jun 8, 2026, ended at: 12:59:14 AM, Mon
+        Jun 8, 2026, with elapsed time (wall clock): 1.53 s.
+spectre completes with 0 errors, 0 warnings, and 2 notices.

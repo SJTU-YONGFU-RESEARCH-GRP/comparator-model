@@ -1,0 +1,54 @@
+// Propagation-delay step bench for configurable_comparator (Cadence Spectre).
+//
+// Step vip by overdrive_v one clock period after t=0.
+
+simulator lang=spectre
+
+ahdl_include "/home/yongfu/proj/circuit-calibration/comparator-calibration/model/comparator-model/outputs/nonlinear_audit/delay_od/spectre/logs/netlists/configurable_comparator.va"
+parameters mode=1
+parameters port_style=1
+parameters offset_v=0.0
+parameters hysteresis_v=0.0
+parameters vref_v=0.5
+parameters voh_v=1
+parameters vol_v=0.0
+parameters r_out_ohm=500
+parameters c_load_f=1e-13
+parameters t_pd_min=5e-11
+parameters k_rc=1
+parameters k_od=1e-09
+parameters v_od_min=1e-06
+parameters kickback_q=0.0
+parameters cin_p=1e-13
+parameters cin_n=1e-13
+parameters sigma_noise=0.0
+parameters threshold_offset_v=0.0
+parameters t_resolve_0=1e-10
+parameters k_meta=1
+parameters v_meta=0.001
+parameters noise_seed=1
+parameters fs=1000000
+parameters overdrive_v=0.02
+parameters t_step=1e-06
+parameters num_periods=5
+parameters t_stop=5e-06
+parameters vip_high=vref_v+overdrive_v
+
+VCLK (clk 0) vsource type=pulse \
+    val0=0 val1=1 period=1/fs rise=100p fall=100p width=0.5/fs
+
+VVIP (vip 0) vsource type=pwl \
+    wave=[0 vref_v t_step vip_high t_stop vip_high]
+
+VVIN (vin 0) vsource dc=vref_v
+
+COMP (vip vin clk v_out) configurable_comparator \
+    MODE=mode PORT_STYLE=port_style OFFSET_V=offset_v HYSTERESIS_V=hysteresis_v \
+    VREF_V=vref_v VOH_V=voh_v VOL_V=vol_v R_OUT_OHM=r_out_ohm C_LOAD_F=c_load_f \
+    T_PD_MIN=t_pd_min K_RC=k_rc K_OD=k_od V_OD_MIN=v_od_min \
+    KICKBACK_Q=kickback_q CIN_P=cin_p CIN_N=cin_n SIGMA_NOISE=sigma_noise \
+    THRESHOLD_OFFSET_V=threshold_offset_v T_RESOLVE_0=t_resolve_0 \
+    K_META=k_meta V_META=v_meta NOISE_SEED=noise_seed
+
+save vip vin clk v_out
+tran tran stop=t_stop maxstep=t_step/20

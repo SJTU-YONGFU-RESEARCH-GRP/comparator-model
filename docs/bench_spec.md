@@ -6,7 +6,7 @@ Self-contained bench definitions for **comparator-model**. Metric names and defa
 
 Each engine (**python**, **ngspice**, **spectre**) must run its **own** implementation of the macromodel in [MODEL.md](../MODEL.md). No engine is “golden”; reported metrics must come from that engine’s simulation and extractor. `compare_engines.py` reports cross-engine spread (with parity **n/a** for python-only benches) and optional `--check-parity` exit status.
 
-Hysteresis and kickback use native Verilog-A (Spectre) or matching ngspice behavioral netlists in **continuous mode**. Trip and delay invoke SPICE with hybrid Python post-processing for clocked/noisy paths (see [testbench/ngspice/README.md](../testbench/ngspice/README.md)).
+Spectre hysteresis and kickback use native Verilog-A ``v_out``. ngspice kickback uses native behavioral charge injection (``Bkick_p``/``Bkick_n`` through soft input ``vip_stim``/``RIN_KB``). ngspice hysteresis exports native ``v_diff`` and replays decisions in Python (ngspice B-sources cannot match VA ``@(cross)`` on long ramps). Trip and delay use native simulation when continuous with no noise, hysteresis, or kickback; otherwise ngspice and Spectre apply hybrid Python post-processing for clocked paths and VA-aligned input-referred noise. See [testbench/ngspice/README.md](../testbench/ngspice/README.md).
 
 ## Default sweep configuration
 
@@ -26,10 +26,10 @@ Spectre and ngspice netlists receive sweep parameters from ``ComparatorConfig`` 
 
 | Bench | Script | python | ngspice | spectre |
 | --- | --- | --- | --- | --- |
-| Trip / offset | `run_trip.py` | Full | ``trip_sweep.cir`` + hybrid clocked post-process | Verilog-A ``trip_sweep.scs`` |
-| Hysteresis | `run_hysteresis.py` | Full | ``hysteresis_sweep.cir`` (continuous) | Verilog-A ``hysteresis_sweep.scs`` |
-| Delay | `run_delay.py` | Full | ``delay_step.cir`` + hybrid post-process | Verilog-A ``delay_step.scs`` |
-| Kickback | `run_kickback.py` | Full | ``kickback_step.cir`` (soft input + charge) | Verilog-A ``kickback_step.scs`` |
+| Trip / offset | `run_trip.py` | Full | ``trip_sweep.cir`` + hybrid post-process when noisy/clocked | Verilog-A ``trip_sweep.scs`` |
+| Hysteresis | `run_hysteresis.py` | Full | ``hysteresis_sweep.cir`` (native ``v_diff`` + Python replay) | Verilog-A ``hysteresis_sweep.scs`` (native ``v_out``) |
+| Delay | `run_delay.py` | Full | ``delay_step.cir`` + hybrid post-process when noisy/clocked | Verilog-A ``delay_step.scs`` |
+| Kickback | `run_kickback.py` | Full | ``kickback_step.cir`` (behavioral + B-source charge, ``vip_stim``/``RIN_KB``) | Verilog-A ``kickback_step.scs`` |
 
 Batch runner ``scripts/run_all_simulations.sh`` invokes all four benches for each available engine (when binaries exist) and writes ``COMPARE_REPORT.md``.
 
@@ -59,7 +59,7 @@ Batch runner ``scripts/run_all_simulations.sh`` invokes all four benches for eac
 
 **Artifacts:** ``hysteresis_sweep.svg``, ``hysteresis_metrics.json``; merged into ``comparator_metrics.json`` → ``hysteresis``.
 
-**Netlists:** ``testbench/ngspice/hysteresis_sweep.cir``, ``testbench/spectre/hysteresis_sweep.scs``. ngspice exports ``v_diff`` and replays hysteresis in Python (VA-equivalent); Spectre uses hybrid ``STATIC_RAMP`` finalize on the same PWL stimulus.
+**Netlists:** ``testbench/ngspice/hysteresis_sweep.cir``, ``testbench/spectre/hysteresis_sweep.scs``. ngspice and Spectre sample native ``v_out`` on clock edges aligned to the N-point stepwise PWL grid (no Python finalize). Both engines force clocked mode, hold each ``vip`` sample constant over one clock period, and zero ``t_pd_min``, ``k_rc``, and ``k_od`` so ``v_out`` toggles at the sample instant, matching ``simulate_hysteresis_sweep``.
 
 ### Delay (`run_delay.py`)
 
@@ -88,7 +88,7 @@ Disabled when ``--ideal`` or ``kickback_coulombs`` is zero.
 
 **Artifacts:** ``kickback_metrics.json``; merged into ``comparator_metrics.json`` → ``kickback``.
 
-**Netlists:** ``testbench/ngspice/kickback_step.cir``, ``testbench/spectre/kickback_step.scs``. Spectre injects kickback charge natively in Verilog-A (``I(vip) <+ ddt(q_kb_p)``) through a 1 MΩ series resistor. ngspice replays the toggle in Python and reports ``kickback_deltas`` from the macromodel formula.
+**Netlists:** ``testbench/ngspice/kickback_step.cir``, ``testbench/spectre/kickback_step.scs``. Both engines run continuous mode with soft input: ``vip_stim`` drives ``vip`` through ``RIN_KB`` (1 MΩ). Spectre injects kickback charge in Verilog-A (``I(vip) <+ ddt(q_kb_p)``); ngspice uses ``Bkick_p``/``Bkick_n`` B-source currents on output edges (``KICKBACK_Q``/``CIN_P``/``CIN_N``). Metrics come from exported ``vip``/``vin`` waveforms (no Python finalize).
 
 ## Unified outputs
 
@@ -171,7 +171,7 @@ Abstract ports used in Python and Verilog-A:
 | `hysteresis.hysteresis_measured_v` | 2% | 20 µV | Absolute used when \|value\| < 20 µV |
 | `kickback.delta_vip_v` | 2% | 200 nV | Absolute used when \|value\| < 200 nV |
 
-Trip benches on ngspice/Spectre replay decisions with ``CapturePolicy.STATIC_RAMP`` (one sample per ramp point), matching the Python ``simulate_trip_sweep`` grid. Delay parity uses ``t_pd_model_s`` from ``propagation_delay_s()``, not grid-measured ``t_pd_measured_s``.
+Trip benches on ngspice/Spectre replay decisions with ``CapturePolicy.STATIC_RAMP`` when hybrid finalize is active (clocked mode or ``sigma_noise_v > 0``), matching the Python ``simulate_trip_sweep`` grid. Hysteresis and kickback always use native ``v_out``. Trip/delay benches without clocked mode or noise use native behavioral ``v_out``. Delay parity uses ``t_pd_model_s`` from ``propagation_delay_s()``, not grid-measured ``t_pd_measured_s``.
 
 When fewer than two engines produced a metric, that row is skipped. Hysteresis and kickback parity is trivial when default impairments are zero (all engines report 0).
 
