@@ -163,14 +163,20 @@ def _plot_hysteresis(root: Path, out_dir: Path) -> None:
 def _measure_step_tpd_s(data: dict[str, np.ndarray], cfg: ComparatorConfig, t_step_s: float) -> float:
     t = data.get("time", data.get("time_s", np.array([])))
     v = data.get("v_out", data.get("v_out_v", np.array([])))
+    clk = data.get("clk", np.array([]))
     if len(t) < 2 or len(v) < 2:
         return float("nan")
+    t_ref = t_step_s
+    if len(clk) == len(t):
+        clk_idx = np.where((t[:-1] >= t_step_s - 1e-12) & (clk[:-1] < 0.5) & (clk[1:] >= 0.5))[0]
+        if len(clk_idx) > 0:
+            t_ref = float(t[int(clk_idx[0]) + 1])
     v_mid = 0.5 * (cfg.voh_v + cfg.vol_v)
-    idx = np.where((t >= t_step_s) & (v[:-1] < v_mid) & (v[1:] >= v_mid))[0]
+    idx = np.where((t[:-1] >= t_ref - 1e-12) & (v[:-1] < v_mid) & (v[1:] >= v_mid))[0]
     if len(idx) == 0:
         return float("nan")
     k = int(idx[0])
-    return float(0.5 * (t[k] + t[k + 1]) - t_step_s)
+    return float(0.5 * (t[k] + t[k + 1]) - t_ref)
 
 
 def _plot_delay_cload(out_dir: Path) -> None:
