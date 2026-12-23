@@ -63,7 +63,7 @@ def _simulate_delay_waveform(
     *,
     overdrive_v: float,
     num_periods: int,
-    samples_per_period: int = 64,
+    samples_per_period: int = 1024,
 ) -> DelayWaveform:
     """Run a clocked step response and measure output delay."""
     period_s = 1.0 / cfg.fs_hz
