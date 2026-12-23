@@ -98,6 +98,19 @@ def main() -> int:
                 vip_span_v=bench.vip_span_v,
                 num_points=bench.vip_points,
             )
+            write_waveform_csv(
+                output_dir / "hysteresis_waveform.csv",
+                {
+                    "time": np.concatenate(
+                        [
+                            np.arange(bench.vip_points) / cfg.fs_hz,
+                            np.arange(bench.vip_points, 2 * bench.vip_points) / cfg.fs_hz,
+                        ]
+                    ),
+                    "vip": np.concatenate([waveform["vip_v"], waveform["vip_v"][::-1]]),
+                    "v_out": np.concatenate([waveform["v_out_up_v"], waveform["v_out_dn_v"]]),
+                },
+            )
         elif args.simulator == "ngspice":
             raw = run_hysteresis_sweep_testbench(
                 output_dir=output_dir,

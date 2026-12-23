@@ -21,6 +21,8 @@ if _SRC.is_dir() and str(_SRC) not in sys.path:
 
 from comparator_model.config import BenchSweepConfig, ComparatorConfig, ComparatorImpairmentConfig
 from comparator_model.dynamic import simulate_delay_vs_cload
+from comparator_model.ngspice_engine import run_delay_step_testbench as run_ngspice_delay
+from comparator_model.spectre_engine import run_delay_step_testbench as run_spectre_delay
 
 COLORS = ("#0033cc", "#cc0000", "#7f3fbf")
 LABELS = ("python", "ngspice", "spectre")
@@ -150,7 +152,7 @@ def _plot_hysteresis(root: Path, out_dir: Path) -> None:
     ax.set_xlim(490.0, 520.0)
     ax.set_xlabel("Input Voltage vip (mV)", fontsize=13)
     ax.set_ylabel("Output Voltage v_out (V)", fontsize=13)
-    ax.set_title("Comparator Hysteresis Loop (Spectre Verilog-A)", fontsize=17)
+    ax.set_title("Comparator Hysteresis Loop (Python / ngspice / Spectre)", fontsize=17)
     _apply_style(ax)
     ax.legend(loc="best", fontsize=10)
     fig.tight_layout()
@@ -158,18 +160,58 @@ def _plot_hysteresis(root: Path, out_dir: Path) -> None:
     plt.close(fig)
 
 
+def _measure_step_tpd_s(data: dict[str, np.ndarray], cfg: ComparatorConfig, t_step_s: float) -> float:
+    t = data.get("time", data.get("time_s", np.array([])))
+    v = data.get("v_out", data.get("v_out_v", np.array([])))
+    if len(t) < 2 or len(v) < 2:
+        return float("nan")
+    v_mid = 0.5 * (cfg.voh_v + cfg.vol_v)
+    idx = np.where((t >= t_step_s) & (v[:-1] < v_mid) & (v[1:] >= v_mid))[0]
+    if len(idx) == 0:
+        return float("nan")
+    k = int(idx[0])
+    return float(0.5 * (t[k] + t[k + 1]) - t_step_s)
+
+
 def _plot_delay_cload(out_dir: Path) -> None:
+    import tempfile
+
     cfg = ComparatorConfig()
-    imp = ComparatorImpairmentConfig()
+    base_imp = ComparatorImpairmentConfig()
     sweep = BenchSweepConfig()
-    table = simulate_delay_vs_cload(cfg, imp, list(sweep.c_load_values_f), sweep.overdrive_v)
-    c_ff = np.array([r.c_load_f for r in table.rows], dtype=float) * 1e15
-    t_ns = np.array([r.t_pd_model_s for r in table.rows], dtype=float) * 1e9
+    t_step_s = 1.0 / cfg.fs_hz
+    c_vals = list(sweep.c_load_values_f)
+    c_ff = np.array(c_vals, dtype=float) * 1e15
+
+    table = simulate_delay_vs_cload(cfg, base_imp, c_vals, sweep.overdrive_v)
+    t_py = np.array([r.t_pd_model_s for r in table.rows], dtype=float) * 1e9
+
+    t_ng = []
+    t_sp = []
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp_root = Path(tmp)
+        for i, cl in enumerate(c_vals):
+            imp_i = ComparatorImpairmentConfig(c_load_f=cl)
+            try:
+                ng = run_ngspice_delay(output_dir=tmp_root / f"ng_{i}", cfg=cfg, imp=imp_i, bench=sweep)
+                t_ng.append(_measure_step_tpd_s(ng, cfg, t_step_s) * 1e9)
+            except Exception:
+                t_ng.append(float("nan"))
+            try:
+                sp = run_spectre_delay(output_dir=tmp_root / f"sp_{i}", cfg=cfg, imp=imp_i, bench=sweep)
+                t_sp.append(_measure_step_tpd_s(sp, cfg, t_step_s) * 1e9)
+            except Exception:
+                t_sp.append(float("nan"))
+
     fig, ax = _new_fig()
-    ax.plot(c_ff, t_ns, "o-", color=COLORS[0], lw=LWS[0], ms=7, label="model (VOD = 10 mV)")
+    ax.plot(c_ff, t_py, "o-", color=COLORS[0], lw=LWS[0], ms=7, label="python (model)")
+    if np.any(np.isfinite(t_ng)):
+        ax.plot(c_ff, t_ng, "s--", color=COLORS[1], lw=LWS[1], ms=6.5, label="ngspice")
+    if np.any(np.isfinite(t_sp)):
+        ax.plot(c_ff, t_sp, "D:", color=COLORS[2], lw=LWS[2], ms=6.0, label="spectre")
     ax.set_xlabel("Output Load Capacitance C_load (fF)", fontsize=13)
     ax.set_ylabel("Propagation Delay t_pd (ns)", fontsize=13)
-    ax.set_title("Comparator Propagation Delay vs Capacitive Load", fontsize=17)
+    ax.set_title("Comparator Propagation Delay vs Capacitive Load (Python / ngspice / Spectre)", fontsize=15)
     _apply_style(ax)
     ax.legend(loc="best", fontsize=10)
     fig.tight_layout()

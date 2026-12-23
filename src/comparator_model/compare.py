@@ -15,11 +15,15 @@ REFERENCE_ENGINE = "python"
 
 # Absolute tolerance when the Python reference is near zero (dac-model LSB-atol pattern).
 NEAR_ZERO_ATOL: dict[str, float] = {
+    "v_trip_v": 2.0e-5,
+    "v_trip_up_v": 2.0e-5,
+    "v_trip_dn_v": 2.0e-5,
     "offset_error_v": 2.0e-5,
     "hysteresis_measured_v": 2.0e-5,
     "delta_vip_v": 2.0e-7,
     "delta_vin_v": 2.0e-7,
     "t_pd_model_s": 2.0e-12,
+    "t_pd_measured_s": 2.0e-12,
 }
 
 ToleranceMode = Literal["relative", "absolute"]
@@ -122,10 +126,15 @@ def compare_engine_metrics(
     *,
     engines: tuple[str, ...] = DEFAULT_ENGINES,
     metric_keys: tuple[str, ...] = (
+        "trip.v_trip_v",
         "trip.offset_error_v",
         "delay.t_pd_model_s",
+        "delay.t_pd_measured_s",
+        "hysteresis.v_trip_up_v",
+        "hysteresis.v_trip_dn_v",
         "hysteresis.hysteresis_measured_v",
         "kickback.delta_vip_v",
+        "kickback.delta_vin_v",
     ),
     rtol: float = DEFAULT_REL_TOL,
     reference_engine: str = REFERENCE_ENGINE,
