@@ -60,6 +60,8 @@ fi
 VENV_DIR="${VENV_DIR:-${ROOT_DIR}/.venv}"
 if [[ -x "${VENV_DIR}/bin/python" ]]; then
     PYTHON="${VENV_DIR}/bin/python"
+elif command -v python3.12 >/dev/null 2>&1; then
+    PYTHON=python3.12
 elif command -v python3 >/dev/null 2>&1; then
     PYTHON=python3
 else

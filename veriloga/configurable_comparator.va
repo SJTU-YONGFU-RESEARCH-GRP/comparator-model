@@ -13,8 +13,10 @@
 
 (* compact_module *)
 (* instance_parameter_list = {MODE, PORT_STYLE, OFFSET_V, HYSTERESIS_V, VREF_V, VOH_V, VOL_V,
-    R_OUT_OHM, C_LOAD_F, T_PD_MIN, K_RC, K_OD, V_OD_MIN, KICKBACK_Q, CIN_P, CIN_N,
-    SIGMA_NOISE, THRESHOLD_OFFSET_V, T_RESOLVE_0, K_META, V_META, NOISE_SEED} *)
+    R_OUT_OHM, C_LOAD_F, T_PD_MIN, T_PD_LH_MIN, T_PD_HL_MIN, K_RC, K_OD, V_OD_MIN,
+    KICKBACK_Q, CIN_P, CIN_N, IB_A, IOS_A,
+    SIGMA_NOISE, THRESHOLD_OFFSET_V, T_RESOLVE_0, K_META, V_META, NOISE_SEED,
+    ENABLE_TEMP_DRIFT, TNOM_C, VOS_TC_V_PER_C, TPD_TC_PER_C, SHDN_ACTIVE, TR, TF} *)
 module configurable_comparator(vip, vin, clk, v_out);
 
     input vip, vin, clk;
@@ -36,6 +38,8 @@ module configurable_comparator(vip, vin, clk, v_out);
     parameter real R_OUT_OHM = 500.0;
     parameter real C_LOAD_F = 100e-15;
     parameter real T_PD_MIN = 50e-12;
+    parameter real T_PD_LH_MIN = 0.0;
+    parameter real T_PD_HL_MIN = 0.0;
     parameter real K_RC = 1.0;
     parameter real K_OD = 1e-9;
     parameter real V_OD_MIN = 1e-6;
@@ -43,6 +47,8 @@ module configurable_comparator(vip, vin, clk, v_out);
     parameter real KICKBACK_Q = 0.0;
     parameter real CIN_P = 100e-15;
     parameter real CIN_N = 100e-15;
+    parameter real IB_A = 0.0;
+    parameter real IOS_A = 0.0;
 
     parameter real SIGMA_NOISE = 0.0;
     parameter real THRESHOLD_OFFSET_V = 0.0;
@@ -50,6 +56,12 @@ module configurable_comparator(vip, vin, clk, v_out);
     parameter real K_META = 1.0;
     parameter real V_META = 1e-3;
     parameter integer NOISE_SEED = 1;
+
+    parameter real ENABLE_TEMP_DRIFT = 0.0;
+    parameter real TNOM_C = 25.0;
+    parameter real VOS_TC_V_PER_C = 0.0;
+    parameter real TPD_TC_PER_C = 0.0;
+    parameter real SHDN_ACTIVE = 0.0;
 
     parameter real TR = 1p;
     parameter real TF = 1p;
@@ -73,12 +85,25 @@ module configurable_comparator(vip, vin, clk, v_out);
     real q_kb_n;
     real t_out_delay;
     real clk_thresh;
+    real temp_c;
+    real dt_c;
+    real vos_eff;
+    real tpd_scale;
+    real t_pd_base;
 
     analog begin
         clk_thresh = 0.5;
 
-        I(vip) <+ ddt(q_kb_p);
-        I(vin) <+ ddt(q_kb_n);
+        temp_c = $temperature - 273.15;
+        dt_c = (ENABLE_TEMP_DRIFT != 0.0) ? (temp_c - TNOM_C) : 0.0;
+        vos_eff = OFFSET_V + VOS_TC_V_PER_C * dt_c;
+        tpd_scale = 1.0 + TPD_TC_PER_C * dt_c;
+        if (tpd_scale < 0.1)
+            tpd_scale = 0.1;
+
+        // Input bias & offset currents plus kickback charge injection
+        I(vip) <+ ddt(q_kb_p) + (IB_A + 0.5 * IOS_A);
+        I(vin) <+ ddt(q_kb_n) + (IB_A - 0.5 * IOS_A);
 
         @(initial_step) begin
             d_prev = -1;
@@ -90,9 +115,9 @@ module configurable_comparator(vip, vin, clk, v_out);
         end
 
         if (PORT_STYLE == 0)
-            v_diff = V(vip) - V(vin) - OFFSET_V - THRESHOLD_OFFSET_V;
+            v_diff = V(vip) - V(vin) - vos_eff - THRESHOLD_OFFSET_V;
         else
-            v_diff = V(vip) - VREF_V - OFFSET_V - THRESHOLD_OFFSET_V;
+            v_diff = V(vip) - VREF_V - vos_eff - THRESHOLD_OFFSET_V;
 
         if (HYSTERESIS_V > 0.0)
             v_diff_eff = v_diff - d_prev * HYSTERESIS_V / 2.0;
@@ -122,7 +147,13 @@ module configurable_comparator(vip, vin, clk, v_out);
                 v_od = abs(v_diff_eff);
                 if (v_od < V_OD_MIN)
                     v_od = V_OD_MIN;
-                t_pd = T_PD_MIN + K_RC * R_OUT_OHM * C_LOAD_F + K_OD / v_od;
+                if (decision > 0 && T_PD_LH_MIN > 0.0)
+                    t_pd_base = T_PD_LH_MIN;
+                else if (decision < 0 && T_PD_HL_MIN > 0.0)
+                    t_pd_base = T_PD_HL_MIN;
+                else
+                    t_pd_base = T_PD_MIN;
+                t_pd = (t_pd_base + K_RC * R_OUT_OHM * C_LOAD_F + K_OD / v_od) * tpd_scale;
                 t_delay = t_pd;
 
                 if (decision != d_prev) begin
@@ -158,7 +189,13 @@ module configurable_comparator(vip, vin, clk, v_out);
                 v_od = abs(v_diff_eff + n_noise);
                 if (v_od < V_OD_MIN)
                     v_od = V_OD_MIN;
-                t_pd = T_PD_MIN + K_RC * R_OUT_OHM * C_LOAD_F + K_OD / v_od;
+                if (decision > 0 && T_PD_LH_MIN > 0.0)
+                    t_pd_base = T_PD_LH_MIN;
+                else if (decision < 0 && T_PD_HL_MIN > 0.0)
+                    t_pd_base = T_PD_HL_MIN;
+                else
+                    t_pd_base = T_PD_MIN;
+                t_pd = (t_pd_base + K_RC * R_OUT_OHM * C_LOAD_F + K_OD / v_od) * tpd_scale;
 
                 if (MODE == 2) begin
                     t_resolve = T_RESOLVE_0
@@ -183,15 +220,15 @@ module configurable_comparator(vip, vin, clk, v_out);
             end
         end
 
-        if (decision > 0)
+        if (SHDN_ACTIVE != 0.0)
+            v_target = VOL_V;
+        else if (decision > 0)
             v_target = VOH_V;
         else
             v_target = VOL_V;
 
-        if (MODE == 0)
-            t_out_delay = 0.0;
-        else
-            t_out_delay = t_delay;
+        // Apply propagation delay in BOTH continuous (MODE=0) and clocked/latched modes.
+        t_out_delay = t_delay;
 
         V(v_out) <+ transition(v_target, t_out_delay, TR, TF);
     end

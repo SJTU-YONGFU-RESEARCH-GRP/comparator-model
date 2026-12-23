@@ -137,6 +137,8 @@ class ComparatorImpairmentConfig:
     r_out_ohm: float = 500.0
     c_load_f: float = 100e-15
     t_pd_min_s: float = 50e-12
+    t_pd_lh_min_s: float = 0.0
+    t_pd_hl_min_s: float = 0.0
     k_rc: float = 1.0
     k_od: float = 1e-9
     v_od_min_v: float = 1e-6
@@ -146,6 +148,15 @@ class ComparatorImpairmentConfig:
     kickback_coulombs: float = 0.0
     cin_p_f: float = 100e-15
     cin_n_f: float = 100e-15
+    ib_a: float = 0.0
+    ios_a: float = 0.0
+    enable_temp_drift: bool = False
+    tnom_c: float = 25.0
+    vos_tc_v_per_c: float = 0.0
+    tpd_tc_per_c: float = 0.0
+    shdn_active: bool = False
+    tr_s: float = 1e-12
+    tf_s: float = 1e-12
     threshold_offset_v: float = 0.0
     threshold_offsets_v: tuple[float, ...] | None = None
     noise_seed: int = 1
