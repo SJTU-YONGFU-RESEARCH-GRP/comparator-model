@@ -164,8 +164,17 @@ class ComparatorImpairmentConfig:
     vol_drop_v: float = 0.0
     iq_a: float = 0.0
     iqsd_a: float = 0.0
+    iq_tc_per_c: float = 0.0
+    iq_vs_per_v: float = 0.0
+    c_sw_f: float = 0.0
     t_shdn_on_s: float = 0.0
     t_shdn_off_s: float = 0.0
+    tpd_vs_per_v: float = 0.0
+    enable_live_od: bool = False
+    t_od_probe_s: float = 100e-12
+    enable_input_clamp: bool = False
+    r_clamp_ohm: float = 100.0
+    v_clamp_drop_v: float = 0.7
     tr_s: float = 1e-12
     tf_s: float = 1e-12
     threshold_offset_v: float = 0.0

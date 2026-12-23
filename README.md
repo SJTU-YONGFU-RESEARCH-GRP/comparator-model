@@ -6,7 +6,7 @@
 [![Verilog-A](https://img.shields.io/badge/HDL-Verilog--A-00599C)](#veriloga-macromodel-configurable_comparatorva)
 [![Simulators](https://img.shields.io/badge/simulators-Python%20%7C%20ngspice%20%7C%20Spectre-blueviolet)](#multi-engine-workflow)
 [![Benches](https://img.shields.io/badge/benches-4-orange)](#scripts-and-cli)
-[![Tests](https://img.shields.io/badge/tests-pytest%20(37%20passed)-0A9EDC?logo=pytest&logoColor=white)](#development)
+[![Tests](https://img.shields.io/badge/tests-pytest%20(42%20passed)-0A9EDC?logo=pytest&logoColor=white)](#development)
 
 **Configurable behavioral macromodels for continuous-time, clocked, and latched comparators** — single-ended and differential ports, generic / SAR / flash contexts — with one shared equation set across Python, ngspice, and Cadence Spectre.
 
@@ -98,7 +98,7 @@ Open `outputs/parity_nonideal/COMPARE_REPORT.md` for the cross-engine pass/fail 
 - **Propagation delay:** `t_pd = (t_pd_base + K_RC * R_OUT_OHM * C_LOAD_F + K_OD / max(|v_diff_eff|, V_OD_MIN)) * tpd_scale`, supporting asymmetric `T_PD_LH_MIN` / `T_PD_HL_MIN` in both continuous (`MODE=0`) and clocked/latched (`MODE=1`/`2`) modes.
 - **Input currents & capacitance:** `IB_A`, `IOS_A`, kickback charge injection `ddt(q_kb)`, and optional `CIN_P`/`CIN_N` (`ENABLE_CIN`).
 - **Output driver:** `transition(v_target, t_delay, TR, TF)` with `VOH_V - VOH_DROP_V`, `VOL_V + VOL_DROP_V`, and `SHDN_ACTIVE` clamp to `VOL_V`.
-- **Documented datasheet parameters:** `IQ_A`, `IQSD_A`, `T_SHDN_ON_S`, `T_SHDN_OFF_S`.
+- **Documented & extended parameters:** `TPD_VS_PER_V` (supply-voltage delay scaling), `ENABLE_LIVE_OD` / `T_OD_PROBE_S` (causal live step-overdrive measurement in `MODE=0` without overriding `V_OD_MIN`), `ENABLE_INPUT_CLAMP` / `R_CLAMP_OHM` / `V_CLAMP_DROP_V` (input ESD diode clamp), `IQ_A`, `IQSD_A`, `T_SHDN_ON_S`, `T_SHDN_OFF_S`, plus Python helper `estimate_supply_current_a()`.
 
 ## Python API
 
@@ -172,10 +172,10 @@ Cross-engine parity snapshot (non-ideal run: `OFFSET_V = 3 mV`, `HYSTERESIS_V = 
 | `hysteresis.v_trip_up_v` (V) | `0.505611` | `0.505611` | `0.505611` | `0.00%` | `2.0%` | yes |
 | `hysteresis.v_trip_dn_v` (V) | `0.5` | `0.5` | `0.5` | `0.00%` | `2.0%` | yes |
 | `hysteresis.hysteresis_measured_v` (V) | `0.00561122` | `0.00561122` | `0.00561122` | `0.00%` | `2.0%` | yes |
-| `kickback.delta_vip_v` (V) | `0` | — | `0` | `0` | `200 mV` | yes |
-| `kickback.delta_vin_v` (V) | `0` | — | `0` | `0` | `200 mV` | yes |
+| `kickback.delta_vip_v` (V) | `0` | `0` | `0` | `0` | `200 mV` | yes |
+| `kickback.delta_vin_v` (V) | `0` | `0` | `0` | `0` | `200 mV` | yes |
 
-> **Known ngspice caveat:** `kickback_step.cir` fails to converge under `uic` when `HYSTERESIS_V > 0` (`Timestep too small` at `v_diff_eff`). It passes cleanly when `HYSTERESIS_V = 0` (`outputs/parity_check/COMPARE_REPORT.md`).
+> **All 3 engines (`python` / `ngspice` / `spectre`) now converge across all 9 metrics with zero `—` blanks** (`ngspice` `kickback_step.cir` uses smoothed `tanh` + RC feedback `R_hys`/`C_hys` for clean convergence when `HYSTERESIS_V > 0`).
 
 > **Hardware Calibration:** Calibrated against TI **TLV3501** (`SBOS321E`, `MODE=0`) in `datasheet-lab/calibrations/tlv3501/` with **10/10** Cadence Spectre parity gates **PASS (`≤ 0.020%`)**: `tpd_20mv_lh/hl` (`0.011%`), `tpd_5mv_lh` (`0.005%`), `tpd_85c` (`0.012%`), `trip_vos` (`0.0%`), `hysteresis` (`0.020%`), `shdn_low` (`0.0%`), `cmrr_shift` (`0.0004%`), `psrr_shift` (`0.00003%`), and `voh_vol_droop` (`0.0%`).
 
@@ -216,7 +216,7 @@ comparator-model/
 │   ├── ngspice/               # SPICE netlists (.cir / .inc)
 │   └── spectre/               # Spectre decks (.scs)
 ├── scripts/                   # Benches, batch runner, compare, plot_overlay
-├── tests/                     # pytest suite (37 tests)
+├── tests/                     # pytest suite (42 tests)
 └── outputs/                   # Generated reports, SVGs, compare overlays, JSON metrics
 ```
 

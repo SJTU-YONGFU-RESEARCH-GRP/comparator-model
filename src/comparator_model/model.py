@@ -221,6 +221,25 @@ def comparator_step(
     )
 
 
+def estimate_supply_current_a(
+    cfg: ComparatorConfig,
+    imp: ComparatorImpairmentConfig,
+    *,
+    temp_c: float | None = None,
+    freq_hz: float = 0.0,
+) -> float:
+    """Estimate total supply current including IQ, temp/VS drift, and dynamic switching."""
+    if imp.shdn_active:
+        return imp.iqsd_a
+    t_eff = imp.tnom_c if temp_c is None else temp_c
+    dt_c = (t_eff - imp.tnom_c) if imp.enable_temp_drift else 0.0
+    vs_v = cfg.voh_v - cfg.vol_v
+    dvs_v = vs_v - imp.vs_nom_v
+    iq_eff = imp.iq_a * max(1.0 + imp.iq_tc_per_c * dt_c, 0.0) * max(1.0 + imp.iq_vs_per_v * dvs_v, 0.0)
+    i_dyn = imp.c_sw_f * vs_v * max(freq_hz, 0.0)
+    return iq_eff + i_dyn
+
+
 def flash_decision(
     vip_v: float,
     cfg: ComparatorConfig,

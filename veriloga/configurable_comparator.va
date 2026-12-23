@@ -18,7 +18,9 @@
     SIGMA_NOISE, THRESHOLD_OFFSET_V, T_RESOLVE_0, K_META, V_META, NOISE_SEED,
     ENABLE_TEMP_DRIFT, TNOM_C, VOS_TC_V_PER_C, TPD_TC_PER_C, SHDN_ACTIVE,
     CMRR_DB, VCM_NOM_V, PSRR_V_PER_V, VS_NOM_V, ENABLE_CIN,
-    VOH_DROP_V, VOL_DROP_V, IQ_A, IQSD_A, T_SHDN_ON_S, T_SHDN_OFF_S, TR, TF} *)
+    VOH_DROP_V, VOL_DROP_V, IQ_A, IQSD_A, T_SHDN_ON_S, T_SHDN_OFF_S,
+    TPD_VS_PER_V, ENABLE_LIVE_OD, T_OD_PROBE_S,
+    ENABLE_INPUT_CLAMP, R_CLAMP_OHM, V_CLAMP_DROP_V, TR, TF} *)
 module configurable_comparator(vip, vin, clk, v_out);
 
     input vip, vin, clk;
@@ -77,6 +79,12 @@ module configurable_comparator(vip, vin, clk, v_out);
     parameter real IQSD_A = 0.0;
     parameter real T_SHDN_ON_S = 0.0;
     parameter real T_SHDN_OFF_S = 0.0;
+    parameter real TPD_VS_PER_V = 0.0;
+    parameter real ENABLE_LIVE_OD = 0.0;
+    parameter real T_OD_PROBE_S = 100e-12;
+    parameter real ENABLE_INPUT_CLAMP = 0.0;
+    parameter real R_CLAMP_OHM = 100.0;
+    parameter real V_CLAMP_DROP_V = 0.7;
 
     parameter real TR = 1p;
     parameter real TF = 1p;
@@ -108,6 +116,12 @@ module configurable_comparator(vip, vin, clk, v_out);
     real vos_eff;
     real tpd_scale;
     real t_pd_base;
+    real t_od_fire;
+    integer od_pending;
+    real v_p_hi;
+    real v_p_lo;
+    real v_n_hi;
+    real v_n_lo;
 
     analog begin
         clk_thresh = 0.5;
@@ -118,7 +132,7 @@ module configurable_comparator(vip, vin, clk, v_out);
         vos_cmrr = (CMRR_DB > 0.0) ? ((v_cm - VCM_NOM_V) * pow(10.0, -CMRR_DB / 20.0)) : 0.0;
         vos_psrr = (PSRR_V_PER_V != 0.0) ? (PSRR_V_PER_V * ((VOH_V - VOL_V) - VS_NOM_V)) : 0.0;
         vos_eff = OFFSET_V + VOS_TC_V_PER_C * dt_c + vos_cmrr + vos_psrr;
-        tpd_scale = 1.0 + TPD_TC_PER_C * dt_c;
+        tpd_scale = (1.0 + TPD_TC_PER_C * dt_c) * (1.0 + TPD_VS_PER_V * ((VOH_V - VOL_V) - VS_NOM_V));
         if (tpd_scale < 0.1)
             tpd_scale = 0.1;
 
@@ -129,6 +143,16 @@ module configurable_comparator(vip, vin, clk, v_out);
             I(vip) <+ ddt(CIN_P * V(vip));
             I(vin) <+ ddt(CIN_N * V(vin));
         end
+        if (ENABLE_INPUT_CLAMP != 0.0 && R_CLAMP_OHM > 0.0) begin
+            v_p_hi = V(vip) - (VOH_V + V_CLAMP_DROP_V);
+            v_p_lo = (VOL_V - V_CLAMP_DROP_V) - V(vip);
+            v_n_hi = V(vin) - (VOH_V + V_CLAMP_DROP_V);
+            v_n_lo = (VOL_V - V_CLAMP_DROP_V) - V(vin);
+            if (v_p_hi > 0.0) I(vip) <+ v_p_hi / R_CLAMP_OHM;
+            if (v_p_lo > 0.0) I(vip) <+ -v_p_lo / R_CLAMP_OHM;
+            if (v_n_hi > 0.0) I(vin) <+ v_n_hi / R_CLAMP_OHM;
+            if (v_n_lo > 0.0) I(vin) <+ -v_n_lo / R_CLAMP_OHM;
+        end
 
         @(initial_step) begin
             d_prev = -1;
@@ -137,6 +161,8 @@ module configurable_comparator(vip, vin, clk, v_out);
             t_delay = 0.0;
             q_kb_p = 0.0;
             q_kb_n = 0.0;
+            t_od_fire = -1.0;
+            od_pending = 0;
         end
 
         if (PORT_STYLE == 0)
@@ -151,46 +177,86 @@ module configurable_comparator(vip, vin, clk, v_out);
 
         if (MODE == 0) begin
             @(cross(v_diff_eff, 0)) begin
-                if (v_diff_eff > 0.0)
-                    decision = 1;
-                else if (v_diff_eff < 0.0)
-                    decision = -1;
-
-                if (SIGMA_NOISE > 0.0) begin
-                    sum_u = 0.0;
-                    for (ki = 0; ki < 12; ki = ki + 1) begin
-                        rand_seed = NOISE_SEED + edge_count * 13 + ki;
-                        sum_u = sum_u + (($random(rand_seed) & 65535) / 65535.0);
-                    end
-                    n_noise = SIGMA_NOISE * (sum_u - 6.0);
-                    if (v_diff_eff + n_noise > 0.0)
+                if (ENABLE_LIVE_OD != 0.0 && T_OD_PROBE_S > 0.0) begin
+                    od_pending = 1;
+                    t_od_fire = $abstime + T_OD_PROBE_S;
+                end else begin
+                    if (v_diff_eff > 0.0)
                         decision = 1;
-                    else if (v_diff_eff + n_noise < 0.0)
+                    else if (v_diff_eff < 0.0)
                         decision = -1;
-                end
 
-                v_od = abs(v_diff_eff);
-                if (v_od < V_OD_MIN)
-                    v_od = V_OD_MIN;
-                if (decision > 0 && T_PD_LH_MIN > 0.0)
-                    t_pd_base = T_PD_LH_MIN;
-                else if (decision < 0 && T_PD_HL_MIN > 0.0)
-                    t_pd_base = T_PD_HL_MIN;
-                else
-                    t_pd_base = T_PD_MIN;
-                t_pd = (t_pd_base + K_RC * R_OUT_OHM * C_LOAD_F + K_OD / v_od) * tpd_scale;
-                t_delay = t_pd;
-
-                if (decision != d_prev) begin
-                    kb_sign = decision - d_prev;
-                    if (KICKBACK_Q != 0.0) begin
-                        q_kb_p = q_kb_p - kb_sign * KICKBACK_Q;
-                        q_kb_n = q_kb_n + kb_sign * KICKBACK_Q;
+                    if (SIGMA_NOISE > 0.0) begin
+                        sum_u = 0.0;
+                        for (ki = 0; ki < 12; ki = ki + 1) begin
+                            rand_seed = NOISE_SEED + edge_count * 13 + ki;
+                            sum_u = sum_u + (($random(rand_seed) & 65535) / 65535.0);
+                        end
+                        n_noise = SIGMA_NOISE * (sum_u - 6.0);
+                        if (v_diff_eff + n_noise > 0.0)
+                            decision = 1;
+                        else if (v_diff_eff + n_noise < 0.0)
+                            decision = -1;
                     end
-                end
 
-                d_prev = decision;
-                edge_count = edge_count + 1;
+                    v_od = abs(v_diff_eff);
+                    if (v_od < V_OD_MIN)
+                        v_od = V_OD_MIN;
+                    if (decision > 0 && T_PD_LH_MIN > 0.0)
+                        t_pd_base = T_PD_LH_MIN;
+                    else if (decision < 0 && T_PD_HL_MIN > 0.0)
+                        t_pd_base = T_PD_HL_MIN;
+                    else
+                        t_pd_base = T_PD_MIN;
+                    t_pd = (t_pd_base + K_RC * R_OUT_OHM * C_LOAD_F + K_OD / v_od) * tpd_scale;
+                    t_delay = t_pd;
+
+                    if (decision != d_prev) begin
+                        kb_sign = decision - d_prev;
+                        if (KICKBACK_Q != 0.0) begin
+                            q_kb_p = q_kb_p - kb_sign * KICKBACK_Q;
+                            q_kb_n = q_kb_n + kb_sign * KICKBACK_Q;
+                        end
+                    end
+
+                    d_prev = decision;
+                    edge_count = edge_count + 1;
+                end
+            end
+
+            @(timer(t_od_fire)) begin
+                if (od_pending != 0) begin
+                    od_pending = 0;
+                    if (v_diff_eff > 0.0)
+                        decision = 1;
+                    else if (v_diff_eff < 0.0)
+                        decision = -1;
+
+                    v_od = abs(v_diff_eff);
+                    if (v_od < V_OD_MIN)
+                        v_od = V_OD_MIN;
+                    if (decision > 0 && T_PD_LH_MIN > 0.0)
+                        t_pd_base = T_PD_LH_MIN;
+                    else if (decision < 0 && T_PD_HL_MIN > 0.0)
+                        t_pd_base = T_PD_HL_MIN;
+                    else
+                        t_pd_base = T_PD_MIN;
+                    t_pd = (t_pd_base + K_RC * R_OUT_OHM * C_LOAD_F + K_OD / v_od) * tpd_scale;
+                    t_delay = t_pd - T_OD_PROBE_S;
+                    if (t_delay < 0.0)
+                        t_delay = 0.0;
+
+                    if (decision != d_prev) begin
+                        kb_sign = decision - d_prev;
+                        if (KICKBACK_Q != 0.0) begin
+                            q_kb_p = q_kb_p - kb_sign * KICKBACK_Q;
+                            q_kb_n = q_kb_n + kb_sign * KICKBACK_Q;
+                        end
+                    end
+
+                    d_prev = decision;
+                    edge_count = edge_count + 1;
+                end
             end
         end else begin
             @(cross(V(clk) - clk_thresh, +1)) begin
