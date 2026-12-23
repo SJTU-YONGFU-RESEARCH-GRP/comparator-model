@@ -120,7 +120,7 @@ module configurable_comparator(vip, vin, clk, v_out);
             v_diff = V(vip) - VREF_V - vos_eff - THRESHOLD_OFFSET_V;
 
         if (HYSTERESIS_V > 0.0)
-            v_diff_eff = v_diff - d_prev * HYSTERESIS_V / 2.0;
+            v_diff_eff = v_diff + d_prev * HYSTERESIS_V / 2.0;
         else
             v_diff_eff = v_diff;
 
