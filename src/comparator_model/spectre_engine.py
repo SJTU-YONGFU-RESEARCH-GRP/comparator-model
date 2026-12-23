@@ -93,6 +93,8 @@ def spectre_needs_finalize(
 def _resample_waveform_uniform(
     waveform: dict[str, NDArray[np.float64]],
     fs_hz: float,
+    *,
+    sample_offset_frac: float = 0.0,
 ) -> dict[str, NDArray[np.float64]]:
     """Resample exported SPICE columns onto a uniform ``1/fs`` grid."""
     if fs_hz <= 0.0 or len(waveform.get("time", [])) <= 1:
@@ -100,7 +102,12 @@ def _resample_waveform_uniform(
     time_src = waveform["time"]
     dt_nom = 1.0 / fs_hz
     t_end = float(time_src[-1])
-    time_uniform = np.arange(0.0, t_end + 0.5 * dt_nom, dt_nom, dtype=np.float64)
+    t_start = sample_offset_frac * dt_nom
+    time_uniform = np.arange(t_start, t_end + dt_nom, dt_nom, dtype=np.float64)
+    if sample_offset_frac > 0.0:
+        time_uniform = np.minimum(time_uniform, t_end)
+    else:
+        time_uniform = time_uniform[time_uniform <= t_end + 1e-18]
     resampled: dict[str, NDArray[np.float64]] = {"time": time_uniform}
     for key in ("vip", "vin", "clk", "v_out", "v_diff"):
         if key in waveform:
@@ -513,7 +520,10 @@ def run_spectre_testbench(
         )
     else:
         resample_cfg = _continuous_cfg(cfg) if stem == "kickback_step" else cfg
-        waveform = _resample_waveform_uniform(waveform, resample_cfg.fs_hz)
+        offset_frac = 0.5 if stem == "hysteresis_sweep" else 0.0
+        waveform = _resample_waveform_uniform(
+            waveform, resample_cfg.fs_hz, sample_offset_frac=offset_frac
+        )
     write_waveform_csv(output_csv, waveform)
     return SpectreRunResult(
         netlist_path=run_scs_path.resolve(),

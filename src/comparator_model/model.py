@@ -50,13 +50,24 @@ def effective_differential(
 ) -> float:
     """Return differential input before hysteresis and noise (V).
 
-    Single-ended: ``vip - vref_eff - offset - threshold``.
-    Differential: ``vip - vin - offset - threshold``.
+    Single-ended: ``vip - vref_eff - offset - threshold - vos_cmrr - vos_psrr``.
+    Differential: ``vip - vin - offset - threshold - vos_cmrr - vos_psrr``.
     """
     threshold = imp.threshold_offset_at(index)
+    v_cm = 0.5 * (vip_v + vin_v) if cfg.port_style == PortStyle.DIFFERENTIAL else cfg.effective_vref_v(index)
+    vos_cmrr = (
+        (v_cm - imp.vcm_nom_v) * (10.0 ** (-imp.cmrr_db / 20.0))
+        if imp.cmrr_db > 0.0
+        else 0.0
+    )
+    vos_psrr = (
+        imp.psrr_v_per_v * ((cfg.voh_v - cfg.vol_v) - imp.vs_nom_v)
+        if imp.psrr_v_per_v != 0.0
+        else 0.0
+    )
     if cfg.port_style == PortStyle.DIFFERENTIAL:
-        return vip_v - vin_v - imp.offset_v - threshold
-    return vip_v - cfg.effective_vref_v(index) - imp.offset_v - threshold
+        return vip_v - vin_v - imp.offset_v - threshold - vos_cmrr - vos_psrr
+    return vip_v - cfg.effective_vref_v(index) - imp.offset_v - threshold - vos_cmrr - vos_psrr
 
 
 def apply_hysteresis(
@@ -64,10 +75,10 @@ def apply_hysteresis(
     prev_decision: int,
     hysteresis_v: float,
 ) -> float:
-    """Shift differential input by hysteresis centered on the previous decision (V)."""
+    """Shift differential input by positive-feedback hysteresis (V)."""
     if hysteresis_v <= 0.0:
         return v_diff
-    return v_diff - prev_decision * (hysteresis_v / 2.0)
+    return v_diff + prev_decision * (hysteresis_v / 2.0)
 
 
 def comparator_decision(
@@ -121,9 +132,17 @@ def compute_propagation_delay(
     return t_pd + resolve_time_s(v_diff_eff_v, imp)
 
 
-def logic_from_decision(decision: int, cfg: ComparatorConfig) -> float:
+def logic_from_decision(
+    decision: int,
+    cfg: ComparatorConfig,
+    imp: ComparatorImpairmentConfig | None = None,
+) -> float:
     """Map signed decision to output logic level (V)."""
-    return cfg.voh_v if decision > 0 else cfg.vol_v
+    voh_drop = imp.voh_drop_v if imp is not None else 0.0
+    vol_drop = imp.vol_drop_v if imp is not None else 0.0
+    if imp is not None and imp.shdn_active:
+        return cfg.vol_v
+    return (cfg.voh_v - voh_drop) if decision > 0 else (cfg.vol_v + vol_drop)
 
 
 def decision_to_v_out(decision: int, cfg: ComparatorConfig) -> float:
@@ -180,7 +199,7 @@ def comparator_step(
     latched = cfg.mode == ComparatorMode.LATCHED
     t_pd = propagation_delay_s(overdrive, imp)
     t_resolve = resolve_time_s(overdrive, imp) if latched else 0.0
-    v_out = logic_from_decision(decision, cfg)
+    v_out = logic_from_decision(decision, cfg, imp)
     delta_vip, delta_vin = kickback_deltas(decision, state.prev_decision, imp)
 
     new_state = ComparatorState(

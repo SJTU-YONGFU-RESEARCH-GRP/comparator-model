@@ -183,7 +183,7 @@ Bv_out v_out 0 V={ (V(v_out_mid)>0.5*(VOH_V+VOL_V)) ? VOH_V : VOL_V }
 """.strip()
     out_logic = """
 Bv_diff_eff v_diff_eff 0 V={
-+  V(v_diff) - ((V(v_out_logic,1)>0.5) ? 1 : -1)*HYSTERESIS_V/2
++  V(v_diff) + ((V(v_out_logic,1)>0.5) ? 1 : -1)*HYSTERESIS_V/2
 + }
 Bv_out_logic v_out_logic 0 V={
 +  (MODE==0)

@@ -3,7 +3,7 @@
 // Signal chain (impairments only):
 //   v_diff = vip - vin - OFFSET_V - THRESHOLD_OFFSET_V   (differential)
 //         or vip - VREF_V - OFFSET_V - THRESHOLD_OFFSET_V (single-ended)
-//   v_diff_eff = v_diff - d_prev * HYSTERESIS_V / 2
+//   v_diff_eff = v_diff + d_prev * HYSTERESIS_V / 2   (positive-feedback hysteresis)
 //   decision on continuous zero-cross or @(cross(clk, +1)) when clocked/latched
 //   t_pd = T_PD_MIN + K_RC*R_OUT_OHM*C_LOAD_F + K_OD/max(|v_diff_eff|, V_OD_MIN)
 //   v_out via transition(VOH/VOL, td=t_delay) — contributions outside analog events
@@ -16,7 +16,9 @@
     R_OUT_OHM, C_LOAD_F, T_PD_MIN, T_PD_LH_MIN, T_PD_HL_MIN, K_RC, K_OD, V_OD_MIN,
     KICKBACK_Q, CIN_P, CIN_N, IB_A, IOS_A,
     SIGMA_NOISE, THRESHOLD_OFFSET_V, T_RESOLVE_0, K_META, V_META, NOISE_SEED,
-    ENABLE_TEMP_DRIFT, TNOM_C, VOS_TC_V_PER_C, TPD_TC_PER_C, SHDN_ACTIVE, TR, TF} *)
+    ENABLE_TEMP_DRIFT, TNOM_C, VOS_TC_V_PER_C, TPD_TC_PER_C, SHDN_ACTIVE,
+    CMRR_DB, VCM_NOM_V, PSRR_V_PER_V, VS_NOM_V, ENABLE_CIN,
+    VOH_DROP_V, VOL_DROP_V, IQ_A, IQSD_A, T_SHDN_ON_S, T_SHDN_OFF_S, TR, TF} *)
 module configurable_comparator(vip, vin, clk, v_out);
 
     input vip, vin, clk;
@@ -63,6 +65,19 @@ module configurable_comparator(vip, vin, clk, v_out);
     parameter real TPD_TC_PER_C = 0.0;
     parameter real SHDN_ACTIVE = 0.0;
 
+    // Static rejection, input capacitance, output droop & supply-current parameters
+    parameter real CMRR_DB = 0.0;
+    parameter real VCM_NOM_V = 0.0;
+    parameter real PSRR_V_PER_V = 0.0;
+    parameter real VS_NOM_V = 5.0;
+    parameter real ENABLE_CIN = 0.0;
+    parameter real VOH_DROP_V = 0.0;
+    parameter real VOL_DROP_V = 0.0;
+    parameter real IQ_A = 0.0;
+    parameter real IQSD_A = 0.0;
+    parameter real T_SHDN_ON_S = 0.0;
+    parameter real T_SHDN_OFF_S = 0.0;
+
     parameter real TR = 1p;
     parameter real TF = 1p;
 
@@ -87,6 +102,9 @@ module configurable_comparator(vip, vin, clk, v_out);
     real clk_thresh;
     real temp_c;
     real dt_c;
+    real v_cm;
+    real vos_cmrr;
+    real vos_psrr;
     real vos_eff;
     real tpd_scale;
     real t_pd_base;
@@ -96,7 +114,10 @@ module configurable_comparator(vip, vin, clk, v_out);
 
         temp_c = $temperature - 273.15;
         dt_c = (ENABLE_TEMP_DRIFT != 0.0) ? (temp_c - TNOM_C) : 0.0;
-        vos_eff = OFFSET_V + VOS_TC_V_PER_C * dt_c;
+        v_cm = (PORT_STYLE == 0) ? (0.5 * (V(vip) + V(vin))) : VREF_V;
+        vos_cmrr = (CMRR_DB > 0.0) ? ((v_cm - VCM_NOM_V) * pow(10.0, -CMRR_DB / 20.0)) : 0.0;
+        vos_psrr = (PSRR_V_PER_V != 0.0) ? (PSRR_V_PER_V * ((VOH_V - VOL_V) - VS_NOM_V)) : 0.0;
+        vos_eff = OFFSET_V + VOS_TC_V_PER_C * dt_c + vos_cmrr + vos_psrr;
         tpd_scale = 1.0 + TPD_TC_PER_C * dt_c;
         if (tpd_scale < 0.1)
             tpd_scale = 0.1;
@@ -104,6 +125,10 @@ module configurable_comparator(vip, vin, clk, v_out);
         // Input bias & offset currents plus kickback charge injection
         I(vip) <+ ddt(q_kb_p) + (IB_A + 0.5 * IOS_A);
         I(vin) <+ ddt(q_kb_n) + (IB_A - 0.5 * IOS_A);
+        if (ENABLE_CIN != 0.0) begin
+            I(vip) <+ ddt(CIN_P * V(vip));
+            I(vin) <+ ddt(CIN_N * V(vin));
+        end
 
         @(initial_step) begin
             d_prev = -1;
@@ -223,9 +248,9 @@ module configurable_comparator(vip, vin, clk, v_out);
         if (SHDN_ACTIVE != 0.0)
             v_target = VOL_V;
         else if (decision > 0)
-            v_target = VOH_V;
+            v_target = VOH_V - VOH_DROP_V;
         else
-            v_target = VOL_V;
+            v_target = VOL_V + VOL_DROP_V;
 
         // Apply propagation delay in BOTH continuous (MODE=0) and clocked/latched modes.
         t_out_delay = t_delay;

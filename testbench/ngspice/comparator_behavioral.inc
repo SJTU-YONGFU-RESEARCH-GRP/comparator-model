@@ -5,7 +5,7 @@ Bv_diff v_diff 0 V={
 +    : (V(vip)-VREF_V-OFFSET_V-THRESHOLD_OFFSET_V)
 + }
 Bv_diff_eff v_diff_eff 0 V={
-+  V(v_diff) - ((V(v_out_logic)>0.5) ? 1 : -1)*HYSTERESIS_V/2
++  V(v_diff) + ((V(v_out_mid)>0.5) ? 1 : -1)*HYSTERESIS_V/2
 + }
 Bv_out_logic v_out_logic 0 V={
 +  (MODE==0)

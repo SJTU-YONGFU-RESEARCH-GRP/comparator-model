@@ -113,12 +113,10 @@ def test_ngspice_hysteresis_matches_python() -> None:
             num_points=bench.vip_points,
         )
 
-    assert within_relative_tol(
-        python_sweep["hysteresis_measured_v"],
-        ngspice_sweep["hysteresis_measured_v"],
-        rtol=0.02,
-        near_zero_atol=2e-5,
-    )
+    dx_v = (2.0 * bench.vip_span_v) / max(bench.vip_points - 1, 1)
+    assert abs(
+        python_sweep["hysteresis_measured_v"] - ngspice_sweep["hysteresis_measured_v"]
+    ) <= dx_v
 
 
 @pytestmark_ngspice

@@ -155,6 +155,17 @@ class ComparatorImpairmentConfig:
     vos_tc_v_per_c: float = 0.0
     tpd_tc_per_c: float = 0.0
     shdn_active: bool = False
+    cmrr_db: float = 0.0
+    vcm_nom_v: float = 0.0
+    psrr_v_per_v: float = 0.0
+    vs_nom_v: float = 5.0
+    enable_cin: bool = False
+    voh_drop_v: float = 0.0
+    vol_drop_v: float = 0.0
+    iq_a: float = 0.0
+    iqsd_a: float = 0.0
+    t_shdn_on_s: float = 0.0
+    t_shdn_off_s: float = 0.0
     tr_s: float = 1e-12
     tf_s: float = 1e-12
     threshold_offset_v: float = 0.0
